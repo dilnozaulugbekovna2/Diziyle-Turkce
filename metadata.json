@@ -1,0 +1,6 @@
+{
+  "name": "DİZİYLE TÜRKÇE",
+  "description": "Turk tilini sevimli seriallar va filmlar orqali o‘rganish platformasi. Video yuklash, nutqdan matnga o‘girish (Speech-to-Text), pauzali topshiriqlar va interaktiv subtitrlar.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

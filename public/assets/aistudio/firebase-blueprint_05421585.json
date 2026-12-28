@@ -1,0 +1,259 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private learner profile storing language level, stats, and streak.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 254 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "level": { "type": "string", "enum": ["A1", "A2", "B1", "B2", "C1"] },
+        "uiLang": { "type": "string", "enum": ["uz", "tr"] },
+        "streakDays": { "type": "number" },
+        "weeklyGoalMinutes": { "type": "number" },
+        "totalPoints": { "type": "number" },
+        "videosWatched": { "type": "number" },
+        "exercisesCompleted": { "type": "number" },
+        "avgScore": { "type": "number" },
+        "lastActiveDate": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "level", "streakDays", "weeklyGoalMinutes", "totalPoints", "videosWatched", "exercisesCompleted", "avgScore", "createdAt", "updatedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public non-PII leaderboard summary for a learner.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "level": { "type": "string", "enum": ["A1", "A2", "B1", "B2", "C1"] },
+        "totalPoints": { "type": "number" },
+        "streakDays": { "type": "number" },
+        "videosWatched": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "level", "totalPoints", "streakDays", "videosWatched", "updatedAt"]
+    },
+    "ContentItem": {
+      "title": "ContentItem",
+      "description": "Curated Turkish series or movie entry managed by admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["series", "movie"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "originalTitle": { "type": "string", "maxLength": 180 },
+        "genre": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "level": { "type": "string", "enum": ["A1", "A2", "B1", "B2", "C1"] },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+        "durationMinutes": { "type": "number" },
+        "year": { "type": "number" },
+        "description": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "posterUrl": { "type": "string", "maxLength": 600 },
+        "youtubeId": { "type": "string", "maxLength": 40 },
+        "sourceUrl": { "type": "string", "maxLength": 500 },
+        "sourceName": { "type": "string", "maxLength": 120 },
+        "embeddable": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "exerciseCount": { "type": "number" },
+        "popularity": { "type": "number" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "kind", "title", "genre", "level", "difficulty", "durationMinutes", "description", "embeddable", "published", "createdBy", "createdAt", "updatedAt"]
+    },
+    "SceneItem": {
+      "title": "SceneItem",
+      "description": "Authorized clip scene with synchronized Turkish-Uzbek subtitle entries.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "level": { "type": "string", "enum": ["A1", "A2", "B1", "B2", "C1"] },
+        "durationSeconds": { "type": "number" },
+        "youtubeId": { "type": "string", "maxLength": 40 },
+        "sourceUrl": { "type": "string", "maxLength": 500 },
+        "sourceName": { "type": "string", "maxLength": 120 },
+        "embeddable": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "segments": { "type": "array" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "contentId", "title", "level", "durationSeconds", "embeddable", "published", "segments", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ExerciseSet": {
+      "title": "ExerciseSet",
+      "description": "Admin-approved interactive exercise questions linked to a scene.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sceneId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "level": { "type": "string", "enum": ["A1", "A2", "B1", "B2", "C1"] },
+        "published": { "type": "boolean" },
+        "questions": { "type": "array" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "sceneId", "contentId", "title", "level", "published", "questions", "createdBy", "createdAt", "updatedAt"]
+    },
+    "UserVocabularyWord": {
+      "title": "UserVocabularyWord",
+      "description": "Personal saved Turkish word with spaced repetition scheduling.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "turkish": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "uzbek": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "exampleTr": { "type": "string", "maxLength": 400 },
+        "exampleUz": { "type": "string", "maxLength": 400 },
+        "pronunciation": { "type": "string", "maxLength": 120 },
+        "root": { "type": "string", "maxLength": 100 },
+        "suffixes": { "type": "string", "maxLength": 200 },
+        "grammarNote": { "type": "string", "maxLength": 600 },
+        "partOfSpeech": { "type": "string", "maxLength": 60 },
+        "sourceTitle": { "type": "string", "maxLength": 160 },
+        "level": { "type": "string", "enum": ["A1", "A2", "B1", "B2", "C1"] },
+        "learned": { "type": "boolean" },
+        "reviewCount": { "type": "number" },
+        "intervalDays": { "type": "number" },
+        "nextReviewAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "turkish", "uzbek", "level", "learned", "reviewCount", "intervalDays", "createdAt", "updatedAt"]
+    },
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "User watch progress for a single scene.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sceneId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "watchedSeconds": { "type": "number" },
+        "durationSeconds": { "type": "number" },
+        "completed": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "sceneId", "contentId", "watchedSeconds", "durationSeconds", "completed", "updatedAt"]
+    },
+    "ExerciseAttempt": {
+      "title": "ExerciseAttempt",
+      "description": "Immutable completed exercise attempt record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sceneId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "score": { "type": "number" },
+        "totalQuestions": { "type": "number" },
+        "percentage": { "type": "number" },
+        "pointsEarned": { "type": "number" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "sceneId", "contentId", "title", "score", "totalQuestions", "percentage", "pointsEarned", "completedAt"]
+    },
+    "Bookmark": {
+      "title": "Bookmark",
+      "description": "Bookmarked series or movie item.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "kind": { "type": "string", "enum": ["series", "movie"] },
+        "level": { "type": "string", "enum": ["A1", "A2", "B1", "B2", "C1"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "contentId", "title", "kind", "level", "createdAt"]
+    },
+    "AiExplanationCache": {
+      "title": "AiExplanationCache",
+      "description": "Cached AI explanation for a Turkish word or sentence at a level.",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "query": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "level": { "type": "string", "enum": ["A1", "A2", "B1", "B2", "C1"] },
+        "translationUz": { "type": "string", "maxLength": 1200 },
+        "contextualMeaning": { "type": "string", "maxLength": 1200 },
+        "root": { "type": "string", "maxLength": 120 },
+        "suffixes": { "type": "string", "maxLength": 300 },
+        "grammarExplanation": { "type": "string", "maxLength": 2000 },
+        "exampleTr": { "type": "string", "maxLength": 500 },
+        "exampleUz": { "type": "string", "maxLength": 500 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["key", "query", "level", "translationUz", "createdBy", "createdAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Explicit admin membership document keyed by uid.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles accessible only to owner or verified admin."
+    },
+    "/users/{userId}/vocabulary/{wordId}": {
+      "schema": { "$ref": "#/entities/UserVocabularyWord" },
+      "description": "Personal saved Turkish words owned by userId."
+    },
+    "/users/{userId}/progress/{sceneId}": {
+      "schema": { "$ref": "#/entities/UserProgress" },
+      "description": "Per-scene learning progress owned by userId."
+    },
+    "/users/{userId}/attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/ExerciseAttempt" },
+      "description": "Immutable completed exercise attempt records owned by userId."
+    },
+    "/users/{userId}/bookmarks/{contentId}": {
+      "schema": { "$ref": "#/entities/Bookmark" },
+      "description": "Bookmarked series and movies owned by userId."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public non-PII leaderboard entries."
+    },
+    "/content/{contentId}": {
+      "schema": { "$ref": "#/entities/ContentItem" },
+      "description": "Curated Turkish series and movies managed by admins."
+    },
+    "/scenes/{sceneId}": {
+      "schema": { "$ref": "#/entities/SceneItem" },
+      "description": "Authorized video scenes with synchronized subtitles."
+    },
+    "/exercises/{exerciseId}": {
+      "schema": { "$ref": "#/entities/ExerciseSet" },
+      "description": "Admin-approved interactive exercises for video scenes."
+    },
+    "/aiCache/{cacheId}": {
+      "schema": { "$ref": "#/entities/AiExplanationCache" },
+      "description": "Cached structured Gemini AI explanations for words and sentences."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Authorized admin UID registry."
+    }
+  }
+}

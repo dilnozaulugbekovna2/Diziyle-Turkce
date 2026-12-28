@@ -1,0 +1,6 @@
+{
+  "name": "DİZİYLE TÜRKÇE",
+  "description": "Turk tilini sevimli seriallar va filmlar orqali o‘rganish platformasi. Interaktiv subtitrlar, Gemini AI tushuntirishlari, mashqlar va shaxsiy lug‘at. Created by Dilnoza Sabirova.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

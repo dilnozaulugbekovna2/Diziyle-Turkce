@@ -1,0 +1,433 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'dilnozaulugbekovna05@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin()
+        || (isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidLevel(level) {
+      return level in ['A1', 'A2', 'B1', 'B2', 'C1'];
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isNonNegativeNumber(val, maxVal) {
+      return (val is int || val is float) && val >= 0 && val <= maxVal;
+    }
+
+    // Entity Validators
+    function isValidUserProfile(data, userId) {
+      return data.uid == userId
+        && isValidId(data.uid)
+        && isValidString(data.email, 3, 254)
+        && isValidString(data.displayName, 1, 120)
+        && isOptionalString(data, 'photoURL', 500)
+        && isValidLevel(data.level)
+        && (!('uiLang' in data) || data.uiLang in ['uz', 'tr'])
+        && isNonNegativeNumber(data.streakDays, 10000)
+        && isNonNegativeNumber(data.weeklyGoalMinutes, 10000)
+        && isNonNegativeNumber(data.totalPoints, 10000000)
+        && isNonNegativeNumber(data.videosWatched, 100000)
+        && isNonNegativeNumber(data.exercisesCompleted, 100000)
+        && isNonNegativeNumber(data.avgScore, 100)
+        && isOptionalString(data, 'lastActiveDate', 20)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data, userId) {
+      return data.uid == userId
+        && isValidId(data.uid)
+        && isValidString(data.displayName, 1, 120)
+        && isValidLevel(data.level)
+        && isNonNegativeNumber(data.totalPoints, 10000000)
+        && isNonNegativeNumber(data.streakDays, 10000)
+        && isNonNegativeNumber(data.videosWatched, 100000)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidContentItem(data, contentId) {
+      return data.id == contentId
+        && isValidId(data.id)
+        && data.kind in ['series', 'movie']
+        && isValidString(data.title, 1, 180)
+        && isOptionalString(data, 'originalTitle', 180)
+        && isValidString(data.genre, 1, 80)
+        && isValidLevel(data.level)
+        && data.difficulty in ['easy', 'medium', 'hard']
+        && isNonNegativeNumber(data.durationMinutes, 600)
+        && (!('year' in data) || isNonNegativeNumber(data.year, 2100))
+        && isValidString(data.description, 1, 1200)
+        && isOptionalString(data, 'posterUrl', 600)
+        && isOptionalString(data, 'youtubeId', 40)
+        && isOptionalString(data, 'sourceUrl', 500)
+        && isOptionalString(data, 'sourceName', 120)
+        && data.embeddable is bool
+        && data.published is bool
+        && (!('exerciseCount' in data) || isNonNegativeNumber(data.exerciseCount, 1000))
+        && (!('popularity' in data) || isNonNegativeNumber(data.popularity, 10000000))
+        && isValidId(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSceneItem(data, sceneId) {
+      return data.id == sceneId
+        && isValidId(data.id)
+        && isValidId(data.contentId)
+        && isValidString(data.title, 1, 200)
+        && isValidLevel(data.level)
+        && isNonNegativeNumber(data.durationSeconds, 7200)
+        && isOptionalString(data, 'youtubeId', 40)
+        && isOptionalString(data, 'sourceUrl', 500)
+        && isOptionalString(data, 'sourceName', 120)
+        && data.embeddable is bool
+        && data.published is bool
+        && data.segments is list
+        && data.segments.size() <= 120
+        && (data.segments.size() == 0 || data.segments[0] is map)
+        && isValidId(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidExerciseSet(data, exerciseId) {
+      return data.id == exerciseId
+        && isValidId(data.id)
+        && isValidId(data.sceneId)
+        && isValidId(data.contentId)
+        && isValidString(data.title, 1, 200)
+        && isValidLevel(data.level)
+        && data.published is bool
+        && data.questions is list
+        && data.questions.size() <= 30
+        && (data.questions.size() == 0 || data.questions[0] is map)
+        && isValidId(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVocabularyWord(data, userId) {
+      return data.userId == userId
+        && isValidId(data.userId)
+        && isValidString(data.turkish, 1, 120)
+        && isValidString(data.uzbek, 1, 200)
+        && isOptionalString(data, 'exampleTr', 400)
+        && isOptionalString(data, 'exampleUz', 400)
+        && isOptionalString(data, 'pronunciation', 120)
+        && isOptionalString(data, 'root', 100)
+        && isOptionalString(data, 'suffixes', 200)
+        && isOptionalString(data, 'grammarNote', 600)
+        && isOptionalString(data, 'partOfSpeech', 60)
+        && isOptionalString(data, 'sourceTitle', 160)
+        && isValidLevel(data.level)
+        && data.learned is bool
+        && isNonNegativeNumber(data.reviewCount, 10000)
+        && isNonNegativeNumber(data.intervalDays, 3650)
+        && (!('nextReviewAt' in data) || data.nextReviewAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserProgress(data, userId, sceneId) {
+      return data.userId == userId
+        && data.sceneId == sceneId
+        && isValidId(data.userId)
+        && isValidId(data.sceneId)
+        && isValidId(data.contentId)
+        && isNonNegativeNumber(data.watchedSeconds, 100000)
+        && isNonNegativeNumber(data.durationSeconds, 100000)
+        && data.completed is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidExerciseAttempt(data, userId) {
+      return data.userId == userId
+        && isValidId(data.userId)
+        && isValidId(data.sceneId)
+        && isValidId(data.contentId)
+        && isValidString(data.title, 1, 200)
+        && isNonNegativeNumber(data.score, 200)
+        && isNonNegativeNumber(data.totalQuestions, 200)
+        && isNonNegativeNumber(data.percentage, 100)
+        && isNonNegativeNumber(data.pointsEarned, 5000)
+        && data.completedAt is timestamp;
+    }
+
+    function isValidBookmark(data, userId, contentId) {
+      return data.userId == userId
+        && data.contentId == contentId
+        && isValidId(data.userId)
+        && isValidId(data.contentId)
+        && isValidString(data.title, 1, 180)
+        && data.kind in ['series', 'movie']
+        && isValidLevel(data.level)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAiCache(data, cacheId) {
+      return data.key == cacheId
+        && isValidId(data.key)
+        && isValidString(data.query, 1, 500)
+        && isValidLevel(data.level)
+        && isValidString(data.translationUz, 1, 1200)
+        && isOptionalString(data, 'contextualMeaning', 1200)
+        && isOptionalString(data, 'root', 120)
+        && isOptionalString(data, 'suffixes', 300)
+        && isOptionalString(data, 'grammarExplanation', 2000)
+        && isOptionalString(data, 'exampleTr', 500)
+        && isOptionalString(data, 'exampleUz', 500)
+        && data.createdBy == request.auth.uid
+        && data.createdAt is timestamp;
+    }
+
+    // Admin registry
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(uid);
+    }
+
+    // Private User Profiles (PII strictly isolated)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isVerified()
+        && isValidUserProfile(incoming(), userId)
+        && incoming().keys().hasAll(['uid', 'email', 'displayName', 'level', 'streakDays', 'weeklyGoalMinutes', 'totalPoints', 'videosWatched', 'exercisesCompleted', 'avgScore', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'level', 'uiLang', 'streakDays', 'weeklyGoalMinutes', 'totalPoints', 'videosWatched', 'exercisesCompleted', 'avgScore', 'lastActiveDate', 'createdAt', 'updatedAt'])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerified()
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            isOwner(userId)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'level', 'uiLang', 'streakDays', 'weeklyGoalMinutes', 'totalPoints', 'videosWatched', 'exercisesCompleted', 'avgScore', 'lastActiveDate', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+
+      // Personal Vocabulary Subcollection
+      match /vocabulary/{wordId} {
+        allow get: if isValidId(userId) && isValidId(wordId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isValidId(userId) && isValidId(wordId)
+          && isOwner(userId) && isVerified()
+          && isValidVocabularyWord(incoming(), userId)
+          && incoming().keys().hasAll(['userId', 'turkish', 'uzbek', 'level', 'learned', 'reviewCount', 'intervalDays', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['userId', 'turkish', 'uzbek', 'exampleTr', 'exampleUz', 'pronunciation', 'root', 'suffixes', 'grammarNote', 'partOfSpeech', 'sourceTitle', 'level', 'learned', 'reviewCount', 'intervalDays', 'nextReviewAt', 'createdAt', 'updatedAt'])
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(wordId)
+          && isOwner(userId) && isVerified()
+          && isValidVocabularyWord(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['learned', 'reviewCount', 'intervalDays', 'nextReviewAt', 'uzbek', 'exampleTr', 'exampleUz', 'grammarNote', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(wordId) && (isOwner(userId) || isAdmin());
+      }
+
+      // Per-Scene Watch Progress
+      match /progress/{sceneId} {
+        allow get: if isValidId(userId) && isValidId(sceneId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isValidId(userId) && isValidId(sceneId)
+          && isOwner(userId) && isVerified()
+          && isValidUserProgress(incoming(), userId, sceneId)
+          && incoming().keys().hasAll(['userId', 'sceneId', 'contentId', 'watchedSeconds', 'durationSeconds', 'completed', 'updatedAt'])
+          && incoming().keys().hasOnly(['userId', 'sceneId', 'contentId', 'watchedSeconds', 'durationSeconds', 'completed', 'updatedAt'])
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(sceneId)
+          && isOwner(userId) && isVerified()
+          && isValidUserProgress(incoming(), userId, sceneId)
+          && incoming().userId == existing().userId
+          && incoming().sceneId == existing().sceneId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['watchedSeconds', 'durationSeconds', 'completed', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(sceneId) && (isOwner(userId) || isAdmin());
+      }
+
+      // Immutable Exercise Attempts
+      match /attempts/{attemptId} {
+        allow get: if isValidId(userId) && isValidId(attemptId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isValidId(userId) && isValidId(attemptId)
+          && isOwner(userId) && isVerified()
+          && isValidExerciseAttempt(incoming(), userId)
+          && incoming().keys().hasAll(['userId', 'sceneId', 'contentId', 'title', 'score', 'totalQuestions', 'percentage', 'pointsEarned', 'completedAt'])
+          && incoming().keys().hasOnly(['userId', 'sceneId', 'contentId', 'title', 'score', 'totalQuestions', 'percentage', 'pointsEarned', 'completedAt'])
+          && incoming().completedAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(attemptId) && isAdmin();
+      }
+
+      // Bookmarks
+      match /bookmarks/{contentId} {
+        allow get: if isValidId(userId) && isValidId(contentId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isValidId(userId) && isValidId(contentId)
+          && isOwner(userId) && isVerified()
+          && isValidBookmark(incoming(), userId, contentId)
+          && incoming().keys().hasAll(['userId', 'contentId', 'title', 'kind', 'level', 'createdAt'])
+          && incoming().keys().hasOnly(['userId', 'contentId', 'title', 'kind', 'level', 'createdAt'])
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(contentId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // Public Non-PII Leaderboard
+    match /leaderboard/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if resource.data.totalPoints >= 0;
+      allow create: if isValidId(userId)
+        && isOwner(userId) && isVerified()
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().keys().hasAll(['uid', 'displayName', 'level', 'totalPoints', 'streakDays', 'videosWatched', 'updatedAt'])
+        && incoming().keys().hasOnly(['uid', 'displayName', 'level', 'totalPoints', 'streakDays', 'videosWatched', 'updatedAt'])
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId) && isVerified()
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'level', 'totalPoints', 'streakDays', 'videosWatched', 'updatedAt']);
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // Curated Content Catalog (Series & Movies)
+    match /content/{contentId} {
+      allow get: if isValidId(contentId) && (resource.data.published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isValidId(contentId)
+        && isAdmin()
+        && isValidContentItem(incoming(), contentId)
+        && incoming().keys().hasAll(['id', 'kind', 'title', 'genre', 'level', 'difficulty', 'durationMinutes', 'description', 'embeddable', 'published', 'createdBy', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['id', 'kind', 'title', 'originalTitle', 'genre', 'level', 'difficulty', 'durationMinutes', 'year', 'description', 'posterUrl', 'youtubeId', 'sourceUrl', 'sourceName', 'embeddable', 'published', 'exerciseCount', 'popularity', 'createdBy', 'createdAt', 'updatedAt'])
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(contentId)
+        && isAdmin()
+        && isValidContentItem(incoming(), contentId)
+        && incoming().id == existing().id
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['kind', 'title', 'originalTitle', 'genre', 'level', 'difficulty', 'durationMinutes', 'year', 'description', 'posterUrl', 'youtubeId', 'sourceUrl', 'sourceName', 'embeddable', 'published', 'exerciseCount', 'popularity', 'updatedAt']);
+      allow delete: if isValidId(contentId) && isAdmin();
+    }
+
+    // Scenes with Synchronized Subtitles
+    match /scenes/{sceneId} {
+      allow get: if isValidId(sceneId) && (resource.data.published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isValidId(sceneId)
+        && isAdmin()
+        && isValidSceneItem(incoming(), sceneId)
+        && incoming().keys().hasAll(['id', 'contentId', 'title', 'level', 'durationSeconds', 'embeddable', 'published', 'segments', 'createdBy', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['id', 'contentId', 'title', 'level', 'durationSeconds', 'youtubeId', 'sourceUrl', 'sourceName', 'embeddable', 'published', 'segments', 'createdBy', 'createdAt', 'updatedAt'])
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(sceneId)
+        && isAdmin()
+        && isValidSceneItem(incoming(), sceneId)
+        && incoming().id == existing().id
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['contentId', 'title', 'level', 'durationSeconds', 'youtubeId', 'sourceUrl', 'sourceName', 'embeddable', 'published', 'segments', 'updatedAt']);
+      allow delete: if isValidId(sceneId) && isAdmin();
+    }
+
+    // Exercises Linked to Scenes
+    match /exercises/{exerciseId} {
+      allow get: if isValidId(exerciseId) && (resource.data.published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isValidId(exerciseId)
+        && isAdmin()
+        && isValidExerciseSet(incoming(), exerciseId)
+        && incoming().keys().hasAll(['id', 'sceneId', 'contentId', 'title', 'level', 'published', 'questions', 'createdBy', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['id', 'sceneId', 'contentId', 'title', 'level', 'published', 'questions', 'createdBy', 'createdAt', 'updatedAt'])
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(exerciseId)
+        && isAdmin()
+        && isValidExerciseSet(incoming(), exerciseId)
+        && incoming().id == existing().id
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['sceneId', 'contentId', 'title', 'level', 'published', 'questions', 'updatedAt']);
+      allow delete: if isValidId(exerciseId) && isAdmin();
+    }
+
+    // Shared Cached AI Explanations (non-PII)
+    match /aiCache/{cacheId} {
+      allow get: if isValidId(cacheId) && isSignedIn();
+      allow list: if false;
+      allow create: if isValidId(cacheId)
+        && isVerified()
+        && isValidAiCache(incoming(), cacheId)
+        && incoming().keys().hasAll(['key', 'query', 'level', 'translationUz', 'createdBy', 'createdAt'])
+        && incoming().keys().hasOnly(['key', 'query', 'level', 'translationUz', 'contextualMeaning', 'root', 'suffixes', 'grammarExplanation', 'exampleTr', 'exampleUz', 'createdBy', 'createdAt'])
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(cacheId) && isAdmin();
+    }
+  }
+}
