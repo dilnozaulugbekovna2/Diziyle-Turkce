@@ -390,6 +390,12 @@ function AppContent() {
               <div className="absolute inset-0 bg-gradient-to-b from-[#071330]/75 via-[#03060f]/55 to-[#02040a]" />
               <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_25%,rgba(2,4,10,0.88)_100%)]" />
 
+              {/* Subtle sweeping theatrical stage beams */}
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                <div className="animate-beam-sweep absolute -top-1/3 left-0 w-72 h-[170%] bg-gradient-to-b from-[#e6bd6b]/18 via-[#4d8dff]/10 to-transparent blur-2xl" />
+                <div className="animate-beam-sweep-alt absolute -top-1/3 right-0 w-64 h-[170%] bg-gradient-to-b from-[#4d8dff]/16 via-[#e6bd6b]/8 to-transparent blur-2xl" />
+              </div>
+
               {/* Floating golden dust motes */}
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
                 {STAGE_MOTES.map((m, idx) => (
@@ -476,7 +482,7 @@ function AppContent() {
                 <h2 className="font-display text-3xl sm:text-5xl font-semibold tracking-[0.26em] text-[#f3f0ea] uppercase">
                   HİKÂYE
                 </h2>
-                <div className="w-16 h-[1px] mx-auto bg-gradient-to-r from-transparent via-[#e6bd6b] to-transparent" />
+                <div className="animate-line-expand w-24 h-[1px] mx-auto bg-gradient-to-r from-transparent via-[#e6bd6b] to-transparent" />
                 <p className="text-sm sm:text-lg text-[#e0e6f2] leading-relaxed sm:leading-loose">
                   {uiLang === 'uz'
                     ? 'DİZİYLE TÜRKÇE — sevimli turk seriallari va multfilmlarining qisqa sahnalari orqali jonli nutqni o‘rganish platformasi. Har bir videoda sinxron turkcha-o‘zbekcha subtitrlar, gapni bosib so‘z ma’nosini ko‘rish, avtomatik pauza bo‘ladigan interaktiv testlar va eshitib yozish diktanti jamlangan.'
@@ -685,11 +691,12 @@ function AppContent() {
 
                 {/* Right: Spotlight Active Series Portrait */}
                 <Reveal delayMs={140} className="lg:col-span-5 flex flex-col items-center text-center space-y-4">
-                  <div
-                    key={activeSeries.id}
-                    onClick={() => openLevelsPage(activeSeries.level)}
-                    className="animate-spotlight-swap group relative w-full max-w-[300px] aspect-[3/4] rounded-lg overflow-hidden border border-[#e6bd6b]/45 shadow-[0_28px_70px_-14px_rgba(0,0,0,0.92),0_0_46px_-8px_rgba(37,86,184,0.45)] cursor-pointer"
-                  >
+                  <div className="animate-card-float w-full flex justify-center">
+                    <div
+                      key={activeSeries.id}
+                      onClick={() => openLevelsPage(activeSeries.level)}
+                      className="animate-spotlight-swap group relative w-full max-w-[300px] aspect-[3/4] rounded-lg overflow-hidden border border-[#e6bd6b]/45 shadow-[0_28px_70px_-14px_rgba(0,0,0,0.92),0_0_46px_-8px_rgba(37,86,184,0.45)] cursor-pointer"
+                    >
                     <img
                       src={activeSeries.posterUrl}
                       alt={activeSeries.title}
@@ -709,6 +716,7 @@ function AppContent() {
                         {uiLang === 'uz' ? activeSeries.descriptionUz : activeSeries.descriptionTr}
                       </p>
                     </div>
+                  </div>
                   </div>
 
                   <div className="space-y-2">
@@ -934,67 +942,168 @@ function AppContent() {
         )}
       </main>
 
-      {/* Deep Midnight Navy Footer Bar matching reference bottom strip */}
+      {/* Polished Theatrical Midnight-Navy Footer */}
       {route !== 'watch' && (
-        <footer className="border-t border-white/[0.12] bg-[#071330]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#d6e0f0]">
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-5 gap-y-2">
-              <span className="font-medium text-[#f3f0ea]">
-                <span className="text-[#e6bd6b] mr-1.5">
-                  {uiLang === 'uz' ? 'Loyiha muallifi:' : 'Proje sahibi:'}
-                </span>
-                Dilnoza Sabirova
-              </span>
-              <span className="text-white/25 hidden sm:inline">·</span>
-              <button
-                onClick={() => {
-                  setRoute('home');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="hover:text-[#f5d88f] transition-colors cursor-pointer"
-              >
-                {uiLang === 'uz' ? 'Bosh sahifa' : 'Ana sayfa'}
-              </button>
-              <button
-                onClick={() => openLevelsPage()}
-                className="hover:text-[#f5d88f] transition-colors cursor-pointer"
-              >
-                {uiLang === 'uz' ? 'Darajalar' : 'Seviyeler'}
-              </button>
-              <button
-                onClick={() => {
-                  setRoute('vocabulary');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="hover:text-[#f5d88f] transition-colors cursor-pointer"
-              >
-                {uiLang === 'uz' ? 'Lug‘at' : 'Sözlük'}
-              </button>
-              <a
-                href={TELEGRAM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[#f5d88f] transition-colors"
-              >
-                Telegram
-              </a>
+        <footer className="relative bg-[#071330] border-t border-white/[0.1] overflow-hidden">
+          {/* Subtle top gold stage hairline */}
+          <div
+            aria-hidden="true"
+            className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-[#e6bd6b]/60 to-transparent"
+          />
+
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-8 space-y-12">
+            {/* Upper 4-Column Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
+              {/* Brand & Author */}
+              <div className="lg:col-span-4 space-y-4">
+                <button
+                  onClick={() => {
+                    setRoute('home');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="btn-sheen inline-flex items-center px-3.5 py-2 rounded-sm bg-[#9b1d3a] hover:bg-[#be2549] shadow-[0_0_24px_-8px_rgba(155,29,58,0.85)] transition-colors cursor-pointer"
+                >
+                  <span className="font-display text-sm sm:text-base font-bold tracking-[0.06em] text-[#f3f0ea]">
+                    DİZİYLE <span className="text-[#f5d88f]">TÜRKÇE</span>
+                  </span>
+                </button>
+                <p className="text-sm text-[#c9d6eb] leading-relaxed max-w-sm">
+                  {uiLang === 'uz'
+                    ? 'Sevimli turk seriallari va multfilmlari orqali jonli turk tilini subtitr, diktant va interaktiv testlar bilan o‘rganing.'
+                    : 'Sevilen Türk dizileri ve çizgi filmlerle canlı Türkçeyi altyazı, dikte ve interaktif testlerle öğrenin.'}
+                </p>
+                <p className="text-xs font-mono text-[#e6bd6b] tracking-wider">
+                  İzle. Dinle. Anla. Öğren!
+                </p>
+              </div>
+
+              {/* Navigation Links */}
+              <div className="lg:col-span-2 space-y-4">
+                <h3 className="text-xs font-mono uppercase tracking-[0.2em] text-[#e6bd6b]">
+                  {uiLang === 'uz' ? 'Bo‘limlar' : 'Bölümler'}
+                </h3>
+                <ul className="space-y-2.5 text-sm text-[#c9d6eb]">
+                  <li>
+                    <button
+                      onClick={() => {
+                        setRoute('home');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="hover:text-[#f5d88f] hover:translate-x-0.5 transition-all cursor-pointer"
+                    >
+                      {uiLang === 'uz' ? 'Bosh sahifa' : 'Ana sayfa'}
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => openLevelsPage()}
+                      className="hover:text-[#f5d88f] hover:translate-x-0.5 transition-all cursor-pointer"
+                    >
+                      {uiLang === 'uz' ? 'Darajalar' : 'Seviyeler'}
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => {
+                        setRoute('vocabulary');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="hover:text-[#f5d88f] hover:translate-x-0.5 transition-all cursor-pointer"
+                    >
+                      {uiLang === 'uz' ? 'Lug‘at' : 'Sözlük'}
+                    </button>
+                  </li>
+                </ul>
+              </div>
+
+              {/* Level Shortcuts */}
+              <div className="lg:col-span-2 space-y-4">
+                <h3 className="text-xs font-mono uppercase tracking-[0.2em] text-[#e6bd6b]">
+                  {uiLang === 'uz' ? 'Darajalar' : 'Seviyeler'}
+                </h3>
+                <ul className="space-y-2 text-sm text-[#c9d6eb]">
+                  {LEVELS.map((lv) => {
+                    const count = INITIAL_SCENES.filter((s) => s.level === lv).length;
+                    return (
+                      <li key={lv}>
+                        <button
+                          onClick={() => openLevelsPage(lv)}
+                          className="inline-flex items-center gap-2 hover:text-[#f5d88f] hover:translate-x-0.5 transition-all cursor-pointer"
+                        >
+                          <span className="font-mono text-xs text-[#e6bd6b] w-6 text-left">
+                            {lv}
+                          </span>
+                          <span className="text-xs text-[#9eb0cc] tabular-nums">
+                            {count} {uiLang === 'uz' ? 'video' : 'video'}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+
+              {/* Community & Other Projects */}
+              <div className="lg:col-span-4 space-y-4">
+                <h3 className="text-xs font-mono uppercase tracking-[0.2em] text-[#e6bd6b]">
+                  {uiLang === 'uz' ? 'Aloqa va loyihalar' : 'Topluluk ve projeler'}
+                </h3>
+                <p className="text-sm text-[#c9d6eb] leading-relaxed">
+                  {uiLang === 'uz'
+                    ? 'Yangi video darslar va foydali materiallar uchun Telegram kanalimizga qo‘shiling.'
+                    : 'Yeni video dersler ve faydalı içerikler için Telegram kanalımıza katılın.'}
+                </p>
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <a
+                    href={TELEGRAM_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-sheen inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-[#9b1d3a] hover:bg-[#be2549] text-xs font-semibold text-[#f3f0ea] transition-colors whitespace-nowrap"
+                  >
+                    <TelegramIcon className="w-3.5 h-3.5" />
+                    {uiLang === 'uz' ? 'Telegram kanaliga qo‘shiling' : 'Telegram Kanalına Katıl'}
+                  </a>
+                  <a
+                    href={OTHER_PROJECTS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-sheen inline-flex items-center gap-2 px-4 py-2 border border-white/75 hover:border-[#e6bd6b] text-xs font-medium text-[#f3f0ea] transition-colors whitespace-nowrap"
+                  >
+                    <span>{uiLang === 'uz' ? 'Barcha loyihalarni ko‘rish' : 'Tüm projeleri gör'}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[#e6bd6b]" />
+                  </a>
+                </div>
+              </div>
             </div>
 
-            <a
-              href={OTHER_PROJECTS_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-sheen inline-flex items-center gap-2.5 px-4 py-2 border border-white/75 hover:border-[#e6bd6b] text-xs font-medium text-[#f3f0ea] transition-colors whitespace-nowrap"
-            >
-              <span>{uiLang === 'uz' ? 'Barcha loyihalarni ko‘rish' : 'Tüm projeleri gör'}</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-[#e6bd6b]" />
-            </a>
+            {/* Bottom Legal & Copyright Strip */}
+            <div className="pt-6 border-t border-white/[0.1] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#9eb0cc]">
+              <p className="text-center sm:text-left">
+                © {new Date().getFullYear()} <span className="text-[#f3f0ea] font-medium">DİZİYLE TÜRKÇE</span>.{' '}
+                {uiLang === 'uz' ? 'Barcha huquqlar himoyalangan.' : 'Tüm hakları saklıdır.'}
+              </p>
+
+              <div className="flex flex-wrap items-center justify-center gap-4">
+                <span>
+                  <span className="text-[#e6bd6b] mr-1.5">
+                    {uiLang === 'uz' ? 'Loyiha muallifi:' : 'Proje sahibi:'}
+                  </span>
+                  <span className="text-[#f3f0ea] font-medium">Dilnoza Sabirova</span>
+                </span>
+                <button
+                  onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                  className="text-xs font-mono text-[#c9d6eb] hover:text-[#f5d88f] transition-colors cursor-pointer"
+                >
+                  ↑ {uiLang === 'uz' ? 'Yuqoriga' : 'Yukarı'}
+                </button>
+              </div>
+            </div>
           </div>
         </footer>
       )}
 
       {toast && (
-        <div className="animate-card-reveal fixed bottom-5 right-5 z-50 rounded-md bg-[#0b1630] border border-[#e6bd6b]/55 px-4 py-3 text-sm text-[#f3f0ea] shadow-2xl">
+        <div className="animate-toast-in fixed bottom-5 right-5 z-50 rounded-md bg-[#0b1630]/95 backdrop-blur-md border border-[#e6bd6b]/55 px-4 py-3 text-sm text-[#f3f0ea] shadow-[0_14px_40px_rgba(0,0,0,0.75)]">
           {toast}
         </div>
       )}

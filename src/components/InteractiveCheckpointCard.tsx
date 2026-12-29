@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -9,6 +9,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { ExerciseQuestion, UiLang } from '../types';
+import { TurkishCharsBar } from './TurkishCharsBar';
 
 interface InteractiveCheckpointCardProps {
   question: ExerciseQuestion;
@@ -62,6 +63,7 @@ export const InteractiveCheckpointCard: React.FC<InteractiveCheckpointCardProps>
   onContinue,
 }) => {
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
+  const typedInputRef = useRef<HTMLInputElement | null>(null);
   const [typedAnswer, setTypedAnswer] = useState('');
   const [pickedWords, setPickedWords] = useState<number[]>([]);
   const [selectedLeft, setSelectedLeft] = useState<number | null>(null);
@@ -176,10 +178,10 @@ export const InteractiveCheckpointCard: React.FC<InteractiveCheckpointCardProps>
             const isPicked = selectedOption === item.origIndex;
             const isRight = item.origIndex === (question.correctIndex ?? 0);
             let cls =
-              'bg-[#1b2336] border-white/10 text-[#f3f0ea] hover:border-[#d4a259]/50 hover:bg-[#222c44]';
+              'bg-[#1b2336] border-white/10 text-[#f3f0ea] hover:border-[#d4a259]/50 hover:bg-[#222c44] hover:-translate-y-0.5 active:scale-[0.98]';
             if (submitted) {
-              if (isRight) cls = 'bg-emerald-500/15 border-emerald-400/60 text-emerald-100';
-              else if (isPicked && !isRight) cls = 'bg-rose-500/15 border-rose-400/60 text-rose-100';
+              if (isRight) cls = 'animate-correct-pop bg-emerald-500/15 border-emerald-400/60 text-emerald-100';
+              else if (isPicked && !isRight) cls = 'animate-shake bg-rose-500/15 border-rose-400/60 text-rose-100';
               else cls = 'bg-[#141a29] border-white/5 text-[#9da6b8] opacity-65';
             }
             return (
@@ -187,7 +189,7 @@ export const InteractiveCheckpointCard: React.FC<InteractiveCheckpointCardProps>
                 key={item.origIndex}
                 disabled={submitted}
                 onClick={() => handleCheckChoice(item.origIndex)}
-                className={`text-left px-4 py-3 rounded-lg border text-sm font-medium transition-colors flex items-center justify-between gap-2 cursor-pointer disabled:cursor-default ${cls}`}
+                className={`text-left px-4 py-3 rounded-lg border text-sm font-medium transition-all duration-150 flex items-center justify-between gap-2 cursor-pointer disabled:cursor-default ${cls}`}
               >
                 <span>{item.text}</span>
                 {submitted && isRight && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
@@ -214,7 +216,7 @@ export const InteractiveCheckpointCard: React.FC<InteractiveCheckpointCardProps>
                   key={`${wordIdx}-${pos}`}
                   disabled={submitted}
                   onClick={() => setPickedWords((prev) => prev.filter((_, i) => i !== pos))}
-                  className="px-3 py-1.5 rounded-md bg-[#9b1d3a]/85 text-[#f3f0ea] text-sm font-medium cursor-pointer disabled:cursor-default"
+                  className="animate-key-pop px-3 py-1.5 rounded-md bg-[#9b1d3a]/85 hover:bg-[#b52346] text-[#f3f0ea] text-sm font-medium active:scale-95 transition-all cursor-pointer disabled:cursor-default"
                 >
                   {wordBank[wordIdx]}
                 </button>
@@ -332,6 +334,7 @@ export const InteractiveCheckpointCard: React.FC<InteractiveCheckpointCardProps>
       {(question.type === 'dictation' || (!isChoice && question.type !== 'word_order' && question.type !== 'matching')) && (
         <div className="space-y-2.5">
           <input
+            ref={typedInputRef}
             type="text"
             value={typedAnswer}
             disabled={submitted}
@@ -342,6 +345,26 @@ export const InteractiveCheckpointCard: React.FC<InteractiveCheckpointCardProps>
             placeholder={uiLang === 'uz' ? 'Javobni turkcha yozing...' : 'Cevabı Türkçe yazın...'}
             className="w-full px-3.5 py-2.5 rounded-lg bg-[#090b12] border border-white/15 focus:border-[#d4a259] outline-none text-sm text-[#f3f0ea]"
           />
+          {!submitted && (
+            <TurkishCharsBar
+              uiLang={uiLang}
+              onInsert={(ch) => {
+                const el = typedInputRef.current;
+                if (!el) {
+                  setTypedAnswer((prev) => prev + ch);
+                  return;
+                }
+                const start = el.selectionStart ?? typedAnswer.length;
+                const end = el.selectionEnd ?? typedAnswer.length;
+                const next = typedAnswer.slice(0, start) + ch + typedAnswer.slice(end);
+                setTypedAnswer(next);
+                requestAnimationFrame(() => {
+                  el.focus();
+                  el.setSelectionRange(start + ch.length, start + ch.length);
+                });
+              }}
+            />
+          )}
           {!submitted && (
             <button
               onClick={handleCheckTyped}
@@ -359,8 +382,8 @@ export const InteractiveCheckpointCard: React.FC<InteractiveCheckpointCardProps>
         <div
           className={`rounded-lg p-4 border space-y-2 ${
             isCorrect
-              ? 'bg-emerald-500/10 border-emerald-400/30'
-              : 'bg-rose-500/10 border-rose-400/30'
+              ? 'animate-modal-pop bg-emerald-500/10 border-emerald-400/30'
+              : 'animate-shake bg-rose-500/10 border-rose-400/30'
           }`}
         >
           <div className="flex items-center gap-2 text-sm font-semibold">

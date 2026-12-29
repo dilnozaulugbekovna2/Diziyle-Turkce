@@ -148,7 +148,7 @@ export const VocabularySection: React.FC<VocabularySectionProps> = ({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-xl bg-[#111726] border border-white/10 p-10 text-center space-y-2">
+        <div className="animate-tab-in rounded-xl bg-[#111726] border border-white/10 p-10 text-center space-y-2">
           <BookOpen className="w-10 h-10 text-[#9da6b8]/50 mx-auto" />
           <p className="text-sm text-[#9da6b8]">
             {uiLang === 'uz'
@@ -157,22 +157,36 @@ export const VocabularySection: React.FC<VocabularySectionProps> = ({
           </p>
         </div>
       ) : mode === 'flashcards' && activeCard ? (
-        <div className="max-w-lg mx-auto space-y-4">
+        <div key={`fc-${activeCard.id}`} className="animate-modal-pop max-w-lg mx-auto space-y-4">
           <div
             onClick={() => setFlipped((f) => !f)}
-            className="min-h-[240px] rounded-xl bg-[#141a29] border border-[#d4a259]/35 p-8 flex flex-col items-center justify-center text-center space-y-3 cursor-pointer hover:bg-[#192136] transition-colors"
+            className="flashcard-scene cursor-pointer group"
           >
-            <span className="text-xs font-mono text-[#d4a259]">{activeCard.level}</span>
-            <p className="font-display text-4xl text-[#f3f0ea]">
-              {flipped ? activeCard.uzbek : activeCard.turkish}
-            </p>
-            {flipped && activeCard.exampleTr && (
-              <p className="text-sm text-[#c8cfdc]">{activeCard.exampleTr}</p>
-            )}
-            <p className="text-xs text-[#9da6b8] flex items-center gap-1 pt-2">
-              <RotateCw className="w-3.5 h-3.5" />
-              {uiLang === 'uz' ? 'Aylantirish uchun bosing' : 'Çevirmek için tıklayın'}
-            </p>
+            <div className={`flashcard-card min-h-[250px] w-full ${flipped ? 'is-flipped' : ''}`}>
+              {/* Front Face */}
+              <div className="flashcard-face absolute inset-0 rounded-xl bg-gradient-to-br from-[#141d35] to-[#0d1426] border border-[#e6bd6b]/35 group-hover:border-[#e6bd6b]/65 shadow-[0_18px_45px_-12px_rgba(0,0,0,0.8)] p-8 flex flex-col items-center justify-center text-center space-y-3 transition-colors">
+                <span className="text-xs font-mono text-[#d4a259]">{activeCard.level}</span>
+                <p className="font-display text-4xl text-[#f3f0ea]">{activeCard.turkish}</p>
+                <p className="text-xs text-[#9da6b8] flex items-center gap-1 pt-2">
+                  <RotateCw className="w-3.5 h-3.5 group-hover:rotate-45 transition-transform duration-300" />
+                  {uiLang === 'uz' ? 'Aylantirish uchun bosing' : 'Çevirmek için tıklayın'}
+                </p>
+              </div>
+              {/* Back Face */}
+              <div className="flashcard-face flashcard-back absolute inset-0 rounded-xl bg-gradient-to-br from-[#1d1630] to-[#0d1426] border border-[#9b1d3a]/60 shadow-[0_18px_45px_-12px_rgba(0,0,0,0.8)] p-8 flex flex-col items-center justify-center text-center space-y-3">
+                <span className="text-xs font-mono text-[#e6bd6b]">{activeCard.level}</span>
+                <p className="font-display text-3xl sm:text-4xl text-[#f5d88f]">{activeCard.uzbek}</p>
+                {activeCard.exampleTr && (
+                  <p className="text-sm text-[#d8e1f0] max-w-sm leading-relaxed">
+                    {activeCard.exampleTr}
+                  </p>
+                )}
+                <p className="text-xs text-[#9da6b8] flex items-center gap-1 pt-2">
+                  <RotateCw className="w-3.5 h-3.5" />
+                  {uiLang === 'uz' ? 'Orqaga aylantirish' : 'Geri çevir'}
+                </p>
+              </div>
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <button
@@ -181,7 +195,7 @@ export const VocabularySection: React.FC<VocabularySectionProps> = ({
                 setFlipped(false);
                 setCardIdx((i) => i + 1);
               }}
-              className="py-3 rounded-lg bg-[#1b2336] border border-white/10 text-sm text-[#f3f0ea] cursor-pointer"
+              className="py-3 rounded-lg bg-[#1b2336] hover:bg-[#25304a] border border-white/10 text-sm text-[#f3f0ea] transition-all active:scale-[0.97] cursor-pointer"
             >
               {uiLang === 'uz' ? 'Yana takrorlash' : 'Tekrar et'}
             </button>
@@ -191,18 +205,19 @@ export const VocabularySection: React.FC<VocabularySectionProps> = ({
                 setFlipped(false);
                 setCardIdx((i) => i + 1);
               }}
-              className="py-3 rounded-lg bg-emerald-600/80 hover:bg-emerald-600 text-sm font-semibold text-white cursor-pointer"
+              className="btn-sheen py-3 rounded-lg bg-emerald-600/85 hover:bg-emerald-600 text-sm font-semibold text-white transition-all active:scale-[0.97] cursor-pointer"
             >
               {uiLang === 'uz' ? 'Bildim!' : 'Bildim!'}
             </button>
           </div>
         </div>
       ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {filtered.map((w) => (
+        <div key={`list-${filter}`} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {filtered.map((w, idx) => (
             <div
               key={w.id}
-              className="rounded-xl bg-[#111726] border border-white/10 p-4 flex flex-col justify-between gap-3"
+              style={{ animationDelay: `${Math.min(idx * 40, 320)}ms` }}
+              className="animate-card-reveal cinema-card-glow rounded-xl bg-[#111726] border border-white/10 hover:border-[#e6bd6b]/45 p-4 flex flex-col justify-between gap-3 transition-all duration-200 hover:-translate-y-0.5"
             >
               <div className="space-y-1">
                 <div className="flex items-start justify-between gap-2">
@@ -215,7 +230,7 @@ export const VocabularySection: React.FC<VocabularySectionProps> = ({
               <div className="flex items-center justify-between pt-2 border-t border-white/[0.06] text-xs">
                 <button
                   onClick={() => onReviewWord(w.id, true)}
-                  className="inline-flex items-center gap-1 text-[#c8cfdc] hover:text-emerald-400 cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[#c8cfdc] hover:text-emerald-400 active:scale-95 transition-all cursor-pointer"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   {w.status === 'learned'
@@ -228,7 +243,7 @@ export const VocabularySection: React.FC<VocabularySectionProps> = ({
                 </button>
                 <button
                   onClick={() => onDeleteWord(w.id)}
-                  className="text-[#9da6b8] hover:text-rose-400 p-1 cursor-pointer"
+                  className="text-[#9da6b8] hover:text-rose-400 p-1 active:scale-90 transition-all cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>

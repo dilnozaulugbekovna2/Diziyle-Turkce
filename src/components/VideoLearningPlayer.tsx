@@ -31,6 +31,7 @@ import type {
 } from '../types';
 import { ExerciseRunner } from './ExerciseRunner';
 import { InteractiveCheckpointCard } from './InteractiveCheckpointCard';
+import { TurkishCharsBar } from './TurkishCharsBar';
 
 interface VideoLearningPlayerProps {
   content: ContentItem;
@@ -84,6 +85,7 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
   const lastReportRef = useRef(0);
   const triggeredRef = useRef<Set<string>>(new Set());
   const replayStopAtRef = useRef<number | null>(null);
+  const dictInputRef = useRef<HTMLTextAreaElement | null>(null);
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -479,7 +481,7 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
               {/* In-place Auto-Pause Interactive Test Overlay */}
               {activeCheckpoint && (
                 <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#090b12]/82 backdrop-blur-md p-3 sm:p-5 overflow-y-auto">
-                  <div className="w-full max-w-2xl my-auto">
+                  <div className="animate-modal-pop w-full max-w-2xl my-auto">
                     <InteractiveCheckpointCard
                       key={activeCheckpoint.question.id}
                       question={activeCheckpoint.question}
@@ -503,8 +505,8 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
               {/* Video Finished Overlay */}
               {videoEnded && !activeCheckpoint && (
                 <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#090b12]/85 backdrop-blur-md p-6">
-                  <div className="max-w-md w-full rounded-2xl bg-[#111726]/95 border border-[#d4a259]/40 p-6 sm:p-8 text-center space-y-5 shadow-2xl">
-                    <div className="w-14 h-14 rounded-full bg-[#d4a259]/15 border border-[#d4a259]/40 flex items-center justify-center mx-auto">
+                  <div className="animate-modal-pop max-w-md w-full rounded-2xl bg-[#111726]/95 border border-[#d4a259]/40 p-6 sm:p-8 text-center space-y-5 shadow-2xl">
+                    <div className="animate-ring-glow w-14 h-14 rounded-full bg-[#d4a259]/15 border border-[#d4a259]/40 flex items-center justify-center mx-auto">
                       <Award className="w-7 h-7 text-[#d4a259]" />
                     </div>
                     <div className="space-y-1.5">
@@ -576,8 +578,11 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
                   aria-label="O‘ynatish"
                   className="absolute inset-0 flex items-center justify-center bg-black/30 hover:bg-black/20 transition-colors cursor-pointer"
                 >
-                  <span className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#9b1d3a]/95 hover:bg-[#b52346] text-[#f3f0ea] flex items-center justify-center shadow-2xl transition-transform hover:scale-105">
-                    <Play className="w-7 h-7 sm:w-8 sm:h-8 fill-current ml-1" />
+                  <span className="relative flex items-center justify-center">
+                    <span className="animate-play-ripple absolute w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-[#e6bd6b]/70" />
+                    <span className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#9b1d3a]/95 hover:bg-[#b52346] text-[#f3f0ea] flex items-center justify-center shadow-2xl transition-transform hover:scale-105 active:scale-95">
+                      <Play className="w-7 h-7 sm:w-8 sm:h-8 fill-current ml-1" />
+                    </span>
                   </span>
                 </button>
               )}
@@ -585,7 +590,10 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
               {/* Subtitle overlay */}
               {subMode !== 'off' && activeSegment && !activeCheckpoint && !videoEnded && (
                 <div className="absolute bottom-4 inset-x-3 sm:inset-x-8 flex justify-center pointer-events-none">
-                  <div className="max-w-2xl rounded-lg bg-[#090b12]/85 backdrop-blur-md border border-white/10 px-4 py-2.5 text-center space-y-1 pointer-events-auto">
+                  <div
+                    key={activeSegment.id}
+                    className="animate-subtitle-in max-w-2xl rounded-lg bg-[#090b12]/85 backdrop-blur-md border border-white/10 px-4 py-2.5 text-center space-y-1 pointer-events-auto"
+                  >
                     {(subMode === 'both' || subMode === 'tr') && (
                       <p className={`${subFontClass} font-semibold text-[#f3f0ea] leading-snug`}>
                         {activeSegment.speaker && (
@@ -629,7 +637,7 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
                 }}
               >
                 <div
-                  className="absolute inset-y-0 left-0 rounded-full bg-[#9b1d3a]"
+                  className="progress-shine absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[#9b1d3a] to-[#e6bd6b]"
                   style={{ width: `${progressPct}%` }}
                 />
                 {checkpointSchedule.map((cp) => {
@@ -771,7 +779,10 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
 
           {/* Clicked Word Local Dictionary Panel (No AI) */}
           {selectedWord && (
-            <div className="rounded-xl bg-[#141a29] border border-[#d4a259]/30 p-5 space-y-3">
+            <div
+              key={selectedWord.word}
+              className="animate-tab-in rounded-xl bg-[#141a29] border border-[#d4a259]/30 p-5 space-y-3"
+            >
               <div className="flex items-start justify-between gap-3">
                 <div className="space-y-1">
                   <h3 className="font-display text-2xl text-[#f3f0ea]">{selectedWord.word}</h3>
@@ -868,7 +879,7 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
             })}
           </div>
 
-          <div className="flex-1 overflow-y-auto p-3 space-y-2">
+          <div key={sideTab} className="animate-tab-in flex-1 overflow-y-auto p-3 space-y-2">
             {/* Subtitles Tab */}
             {sideTab === 'subtitles' &&
               scene.subtitles.map((seg, idx) => {
@@ -934,7 +945,7 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
 
             {/* Dictation Tab */}
             {sideTab === 'dictation' && dictSeg && (
-              <div className="p-2 space-y-4">
+              <div key={`dict-${dictIdx}`} className="animate-tab-in p-2 space-y-4">
                 <div className="flex items-center justify-between text-xs text-[#9da6b8]">
                   <span className="font-mono tabular-nums">
                     {dictIdx + 1} / {scene.subtitles.length}
@@ -990,6 +1001,7 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
                 )}
 
                 <textarea
+                  ref={dictInputRef}
                   rows={3}
                   value={dictInput}
                   onChange={(e) => setDictInput(e.target.value)}
@@ -1001,6 +1013,25 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
                   className="w-full rounded-lg bg-[#090b12] border border-white/15 focus:border-[#d4a259] outline-none p-3 text-sm text-[#f3f0ea]"
                 />
 
+                <TurkishCharsBar
+                  uiLang={uiLang}
+                  onInsert={(ch) => {
+                    const el = dictInputRef.current;
+                    if (!el) {
+                      setDictInput((prev) => prev + ch);
+                      return;
+                    }
+                    const start = el.selectionStart ?? dictInput.length;
+                    const end = el.selectionEnd ?? dictInput.length;
+                    const next = dictInput.slice(0, start) + ch + dictInput.slice(end);
+                    setDictInput(next);
+                    requestAnimationFrame(() => {
+                      el.focus();
+                      el.setSelectionRange(start + ch.length, start + ch.length);
+                    });
+                  }}
+                />
+
                 <button
                   onClick={() => setDictResult(checkDictationAgainstReference(dictInput, dictSeg.tr))}
                   disabled={!dictInput.trim()}
@@ -1010,7 +1041,7 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
                 </button>
 
                 {dictResult && (
-                  <div className="rounded-lg bg-[#090b12]/70 border border-white/10 p-3 space-y-2">
+                  <div className="animate-modal-pop rounded-lg bg-[#090b12]/70 border border-white/10 p-3 space-y-2">
                     <p className="text-xs font-mono text-[#d4a259]">
                       {uiLang === 'uz' ? 'Aniqlik' : 'Doğruluk'}: {dictResult.accuracyPercent}% (
                       {dictResult.correctCount}/{dictResult.totalCount})

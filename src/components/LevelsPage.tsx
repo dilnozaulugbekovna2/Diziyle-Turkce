@@ -101,7 +101,7 @@ export const LevelsPage: React.FC<LevelsPageProps> = ({
 
       {/* Quick Level Summary Strip (Real Counts & Progress) */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        {LEVELS.map((lv) => {
+        {LEVELS.map((lv, idx) => {
           const scenes = INITIAL_SCENES.filter((s) => s.level === lv);
           const completed = scenes.filter((s) => isSceneCompleted(s, progressMap[s.id])).length;
           const allDone = scenes.length > 0 && completed === scenes.length;
@@ -111,9 +111,10 @@ export const LevelsPage: React.FC<LevelsPageProps> = ({
             <button
               key={lv}
               onClick={() => onSelectLevel(lv)}
-              className={`text-left rounded-xl p-4 border transition-all cursor-pointer space-y-2 ${
+              style={{ animationDelay: `${idx * 55}ms` }}
+              className={`animate-card-reveal text-left rounded-xl p-4 border transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer space-y-2 ${
                 active
-                  ? 'bg-[#141a29] border-[#d4a259]/60 shadow-lg'
+                  ? 'bg-[#141a29] border-[#d4a259]/60 shadow-[0_10px_28px_-10px_rgba(212,162,89,0.35)]'
                   : allDone
                     ? 'bg-[#0e1320] border-emerald-500/40 hover:border-emerald-400/60'
                     : 'bg-[#0e1320] border-white/[0.08] hover:border-white/20'
@@ -122,7 +123,7 @@ export const LevelsPage: React.FC<LevelsPageProps> = ({
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-lg font-bold text-[#d4a259] inline-flex items-center gap-1.5">
                   {lv}
-                  {allDone && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
+                  {allDone && <CheckCircle2 className="w-4 h-4 text-emerald-400 animate-correct-pop" />}
                 </span>
                 <span className="text-[11px] font-mono text-[#9da6b8] tabular-nums">
                   {scenes.length} {uiLang === 'uz' ? 'video' : 'video'}
@@ -142,9 +143,9 @@ export const LevelsPage: React.FC<LevelsPageProps> = ({
                   </p>
                   <div className="h-1 w-full rounded-full bg-white/[0.08] overflow-hidden">
                     <div
-                      className={`h-full rounded-full transition-all duration-300 ${
-                        allDone ? 'bg-emerald-500' : 'bg-[#d4a259]'
-                      }`}
+                      className={`h-full rounded-full transition-all duration-500 ease-out ${
+                        pct > 0 ? 'progress-shine' : ''
+                      } ${allDone ? 'bg-emerald-500' : 'bg-[#d4a259]'}`}
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -262,7 +263,7 @@ export const LevelsPage: React.FC<LevelsPageProps> = ({
             })}
           </div>
         ) : (
-          <div className="rounded-2xl bg-[#111726]/70 border border-dashed border-white/15 px-6 py-16 text-center space-y-3">
+          <div className="animate-modal-pop rounded-2xl bg-[#111726]/70 border border-dashed border-white/15 px-6 py-16 text-center space-y-3">
             <p className="font-display text-2xl text-[#f3f0ea]">
               {uiLang === 'uz'
                 ? `${selectedLevel} darajasi tayyorlanmoqda`
