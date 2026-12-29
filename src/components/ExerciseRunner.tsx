@@ -21,6 +21,7 @@ export const ExerciseRunner: React.FC<ExerciseRunnerProps> = ({
   const [cursor, setCursor] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [round, setRound] = useState(0);
   const [startedAt] = useState(() => Date.now());
 
   if (questions.length === 0) {
@@ -37,6 +38,7 @@ export const ExerciseRunner: React.FC<ExerciseRunnerProps> = ({
     setCursor(0);
     setCorrectCount(0);
     setFinished(false);
+    setRound((r) => r + 1);
   };
 
   if (finished) {
@@ -89,7 +91,7 @@ export const ExerciseRunner: React.FC<ExerciseRunnerProps> = ({
       </div>
 
       <InteractiveCheckpointCard
-        key={current.id}
+        key={`${current.id}_${round}`}
         question={current}
         index={cursor}
         total={questions.length}

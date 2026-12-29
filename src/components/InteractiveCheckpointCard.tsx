@@ -43,6 +43,15 @@ function normalizeTr(s: string): string {
     .trim();
 }
 
+function shuffleArray<T>(items: T[]): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
 export const InteractiveCheckpointCard: React.FC<InteractiveCheckpointCardProps> = ({
   question,
   index,
@@ -62,26 +71,31 @@ export const InteractiveCheckpointCard: React.FC<InteractiveCheckpointCardProps>
 
   const pairs = question.pairs || [];
   const shuffledRight = useMemo(() => {
-    const indices = pairs.map((_, i) => i);
-    // Deterministic shuffle so it stays stable during render
-    for (let i = indices.length - 1; i > 0; i--) {
-      const j = (i * 7 + question.id.length) % (i + 1);
-      [indices[i], indices[j]] = [indices[j], indices[i]];
-    }
-    return indices;
-  }, [pairs, question.id]);
+    return shuffleArray(pairs.map((_, i) => i));
+  }, [question.id, pairs.length]);
 
   const wordBank = question.wordBank || [];
+  const shuffledWordIndices = useMemo(() => {
+    return shuffleArray(wordBank.map((_, i) => i));
+  }, [question.id, wordBank.length]);
+
+  const rawOptions = question.options || [];
+  const shuffledOptions = useMemo(() => {
+    const indexed = rawOptions.map((text, origIndex) => ({ text, origIndex }));
+    if (question.type === 'true_false' || indexed.length <= 1) return indexed;
+    return shuffleArray(indexed);
+  }, [question.id, question.type, rawOptions.length]);
+
   const isChoice =
-    (question.options && question.options.length > 0) &&
+    rawOptions.length > 0 &&
     question.type !== 'word_order' &&
     question.type !== 'matching' &&
     question.type !== 'dictation';
 
-  const handleCheckChoice = (idx: number) => {
+  const handleCheckChoice = (origIdx: number) => {
     if (submitted) return;
-    setSelectedOption(idx);
-    const correct = idx === (question.correctIndex ?? 0);
+    setSelectedOption(origIdx);
+    const correct = origIdx === (question.correctIndex ?? 0);
     setIsCorrect(correct);
     setSubmitted(true);
     onAnswer(correct);
@@ -158,9 +172,9 @@ export const InteractiveCheckpointCard: React.FC<InteractiveCheckpointCardProps>
       {/* Choice questions */}
       {isChoice && (
         <div className="grid sm:grid-cols-2 gap-2.5">
-          {(question.options || []).map((opt, idx) => {
-            const isPicked = selectedOption === idx;
-            const isRight = idx === (question.correctIndex ?? 0);
+          {shuffledOptions.map((item) => {
+            const isPicked = selectedOption === item.origIndex;
+            const isRight = item.origIndex === (question.correctIndex ?? 0);
             let cls =
               'bg-[#1b2336] border-white/10 text-[#f3f0ea] hover:border-[#d4a259]/50 hover:bg-[#222c44]';
             if (submitted) {
@@ -170,12 +184,12 @@ export const InteractiveCheckpointCard: React.FC<InteractiveCheckpointCardProps>
             }
             return (
               <button
-                key={idx}
+                key={item.origIndex}
                 disabled={submitted}
-                onClick={() => handleCheckChoice(idx)}
+                onClick={() => handleCheckChoice(item.origIndex)}
                 className={`text-left px-4 py-3 rounded-lg border text-sm font-medium transition-colors flex items-center justify-between gap-2 cursor-pointer disabled:cursor-default ${cls}`}
               >
-                <span>{opt}</span>
+                <span>{item.text}</span>
                 {submitted && isRight && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
                 {submitted && isPicked && !isRight && <XCircle className="w-4 h-4 text-rose-400 shrink-0" />}
               </button>
@@ -208,7 +222,8 @@ export const InteractiveCheckpointCard: React.FC<InteractiveCheckpointCardProps>
             )}
           </div>
           <div className="flex flex-wrap gap-2">
-            {wordBank.map((word, wordIdx) => {
+            {shuffledWordIndices.map((wordIdx) => {
+              const word = wordBank[wordIdx];
               const used = pickedWords.includes(wordIdx);
               return (
                 <button

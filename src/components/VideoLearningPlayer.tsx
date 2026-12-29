@@ -6,6 +6,7 @@ import {
   BookOpen,
   BookmarkPlus,
   CheckCircle2,
+  Circle,
   Headphones,
   Pause,
   Play,
@@ -39,6 +40,8 @@ interface VideoLearningPlayerProps {
   autoPauseDefault: boolean;
   savedWords: SavedWord[];
   completedCheckpoints: string[];
+  isCompleted?: boolean;
+  onToggleCompleted?: () => void;
   nextScene?: SceneItem | null;
   onSelectNextScene?: (sceneId: string) => void;
   onBack?: () => void;
@@ -67,6 +70,8 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
   autoPauseDefault,
   savedWords,
   completedCheckpoints,
+  isCompleted = false,
+  onToggleCompleted,
   nextScene,
   onSelectNextScene,
   onBack,
@@ -376,12 +381,12 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
             className="inline-flex items-center gap-2 text-sm text-[#9da6b8] hover:text-[#f3f0ea] transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            {uiLang === 'uz' ? 'Bosh sahifa' : 'Ana sayfa'}
+            {uiLang === 'uz' ? 'Darajalar' : 'Seviyeler'}
           </button>
         ) : (
           <span className="text-sm font-medium text-[#f3f0ea]">{content.title}</span>
         )}
-        <div className="flex items-center gap-3 text-xs text-[#9da6b8]">
+        <div className="flex flex-wrap items-center gap-3 text-xs text-[#9da6b8]">
           <span className="font-mono font-semibold text-[#d4a259]">{scene.level}</span>
           <span>·</span>
           <span className="tabular-nums">{formatTime(duration)}</span>
@@ -389,6 +394,29 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
           <span className="tabular-nums">
             {checkpointSchedule.length} {uiLang === 'uz' ? 'pauzali test' : 'duraklamalı test'}
           </span>
+          {onToggleCompleted && (
+            <button
+              type="button"
+              onClick={onToggleCompleted}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-medium transition-colors cursor-pointer ${
+                isCompleted
+                  ? 'bg-emerald-500/15 border-emerald-500/45 text-emerald-300 hover:bg-emerald-500/25'
+                  : 'bg-white/[0.04] border-white/15 text-[#c8cfdc] hover:text-[#f3f0ea] hover:border-emerald-500/40'
+              }`}
+            >
+              {isCompleted ? (
+                <>
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                  {uiLang === 'uz' ? 'Bajarildi' : 'Tamamlandı'}
+                </>
+              ) : (
+                <>
+                  <Circle className="w-3.5 h-3.5" />
+                  {uiLang === 'uz' ? 'Bajarildi deb belgilash' : 'Tamamlandı işaretle'}
+                </>
+              )}
+            </button>
+          )}
         </div>
       </div>
 
@@ -480,6 +508,10 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
                       <Award className="w-7 h-7 text-[#d4a259]" />
                     </div>
                     <div className="space-y-1.5">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-mono text-emerald-300">
+                        <CheckCircle2 className="w-3 h-3" />
+                        {uiLang === 'uz' ? 'Bajarildi' : 'Tamamlandı'}
+                      </span>
                       <h2 className="font-display text-3xl text-[#f3f0ea]">
                         {uiLang === 'uz' ? 'Video tugadi!' : 'Video bitti!'}
                       </h2>
@@ -864,8 +896,17 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
                             cpDone ? 'text-emerald-400' : 'text-[#d4a259]'
                           }`}
                         >
-                          <CheckCircle2 className="w-3 h-3" />
-                          {uiLang === 'uz' ? 'Pauza test' : 'Test'}
+                          {cpDone ? (
+                            <>
+                              <CheckCircle2 className="w-3 h-3" />
+                              {uiLang === 'uz' ? 'Bajarildi' : 'Tamamlandı'}
+                            </>
+                          ) : (
+                            <>
+                              <Circle className="w-3 h-3" />
+                              {uiLang === 'uz' ? 'Pauza test' : 'Test'}
+                            </>
+                          )}
                         </span>
                       )}
                     </div>

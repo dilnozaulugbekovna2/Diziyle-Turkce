@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Home } from 'lucide-react';
+import { BookOpen, Home, Layers } from 'lucide-react';
 import type { RouteKey, UiLang } from '../types';
 
 interface HeaderProps {
@@ -17,57 +17,82 @@ export const Header: React.FC<HeaderProps> = ({
   onNavigate,
   onToggleLang,
 }) => {
+  const navItems: Array<{
+    key: RouteKey;
+    active: boolean;
+    label: string;
+    icon: React.ReactNode;
+    extra?: React.ReactNode;
+  }> = [
+    {
+      key: 'home',
+      active: route === 'home',
+      label: uiLang === 'uz' ? 'Bosh sahifa' : 'Ana sayfa',
+      icon: <Home className="w-3.5 h-3.5" />,
+    },
+    {
+      key: 'levels',
+      active: route === 'levels' || route === 'watch',
+      label: uiLang === 'uz' ? 'Darajalar' : 'Seviyeler',
+      icon: <Layers className="w-3.5 h-3.5" />,
+    },
+    {
+      key: 'vocabulary',
+      active: route === 'vocabulary',
+      label: uiLang === 'uz' ? 'Lug‘at' : 'Sözlük',
+      icon: <BookOpen className="w-3.5 h-3.5" />,
+      extra:
+        vocabCount > 0 ? (
+          <span className="font-mono text-[11px] text-[#e6bd6b] tabular-nums">({vocabCount})</span>
+        ) : undefined,
+    },
+  ];
+
   return (
-    <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#090b12]/90 backdrop-blur-xl">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-40 border-b border-white/[0.1] bg-[#071330]/92 backdrop-blur-xl shadow-[0_6px_30px_-10px_rgba(0,0,0,0.85)]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 sm:gap-8">
+        {/* Zone 1: Signature crimson cinema wordmark anchor */}
         <button
           onClick={() => onNavigate('home')}
-          className="flex items-center gap-2.5 shrink-0 whitespace-nowrap group cursor-pointer"
+          className="btn-sheen inline-flex items-center px-3.5 sm:px-4 py-2 rounded-sm bg-[#9b1d3a] hover:bg-[#be2549] shadow-[0_0_24px_-6px_rgba(155,29,58,0.85)] shrink-0 whitespace-nowrap transition-all duration-200 cursor-pointer"
         >
-          <span className="w-8 h-8 rounded-md bg-[#9b1d3a] flex items-center justify-center font-display text-sm font-bold text-[#f3f0ea] group-hover:bg-[#b52346] transition-colors">
-            DT
-          </span>
-          <span className="font-display text-lg tracking-wide text-[#f3f0ea]">
-            DİZİYLE <span className="text-[#d4a259]">TÜRKÇE</span>
+          <span className="font-display text-sm sm:text-base font-bold tracking-[0.06em] text-[#f3f0ea]">
+            DİZİYLE <span className="text-[#f5d88f]">TÜRKÇE</span>
           </span>
         </button>
 
-        <nav className="flex items-center gap-1.5">
-          <button
-            onClick={() => onNavigate('home')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-              route === 'home' || route === 'watch'
-                ? 'bg-white/[0.1] text-[#f3f0ea]'
-                : 'text-[#9da6b8] hover:text-[#f3f0ea] hover:bg-white/[0.06]'
-            }`}
-          >
-            <Home className="w-3.5 h-3.5" />
-            {uiLang === 'uz' ? 'Bosh sahifa' : 'Ana sayfa'}
-          </button>
+        {/* Zone 2: Clean single-line typography nav with sliding underline */}
+        <nav className="flex items-center gap-3 sm:gap-7">
+          {navItems.map((item) => (
+            <button
+              key={item.key}
+              onClick={() => onNavigate(item.key)}
+              className={`relative inline-flex items-center gap-1.5 py-2 text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer group ${
+                item.active ? 'text-[#f5d88f]' : 'text-[#c9d6eb] hover:text-[#f3f0ea]'
+              }`}
+            >
+              <span className="hidden sm:inline-flex opacity-80">{item.icon}</span>
+              <span>{item.label}</span>
+              {item.extra}
+              <span
+                className={`absolute left-0 right-0 -bottom-[1px] h-[2px] bg-gradient-to-r from-[#e6bd6b] via-[#fff0c2] to-[#e6bd6b] transition-transform duration-300 origin-center ${
+                  item.active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+                }`}
+              />
+            </button>
+          ))}
+        </nav>
 
-          <button
-            onClick={() => onNavigate('vocabulary')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-              route === 'vocabulary'
-                ? 'bg-white/[0.1] text-[#f3f0ea]'
-                : 'text-[#9da6b8] hover:text-[#f3f0ea] hover:bg-white/[0.06]'
-            }`}
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>{uiLang === 'uz' ? 'Lug‘at' : 'Sözlük'}</span>
-            {vocabCount > 0 && (
-              <span className="font-mono text-xs text-[#d4a259] tabular-nums">({vocabCount})</span>
-            )}
-          </button>
-
+        {/* Zone 3: Language switcher */}
+        <div className="flex items-center shrink-0">
           <button
             onClick={onToggleLang}
-            className="ml-1 px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold text-[#d4a259] hover:bg-white/[0.06] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="px-3 py-1.5 rounded-sm bg-[#163168]/80 hover:bg-[#20458f] border border-white/15 text-xs font-mono font-semibold text-[#f3f0ea] transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer"
             title={uiLang === 'uz' ? 'Tilni o‘zgartirish' : 'Dili değiştir'}
           >
             {uiLang.toUpperCase()}
           </button>
-        </nav>
+        </div>
       </div>
     </header>
   );

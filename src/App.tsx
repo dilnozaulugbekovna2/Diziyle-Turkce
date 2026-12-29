@@ -1,17 +1,17 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ArrowDown,
   ArrowRight,
-  BookOpen,
+  ArrowUpRight,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
-  Headphones,
-  HelpCircle,
   Play,
-  Subtitles,
 } from 'lucide-react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header } from './components/Header';
+import { isSceneCompleted, LevelsPage } from './components/LevelsPage';
+import { Reveal } from './components/Reveal';
 import { VideoLearningPlayer } from './components/VideoLearningPlayer';
 import { VocabularySection } from './components/VocabularySection';
 import {
@@ -44,11 +44,48 @@ import type {
 
 const LEVELS: CefrLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
 const ATMOSPHERE_PHOTO = '/assets/aistudio/poster_bosphorus_romance_1798468294535_d8544ff0.jpg';
+const TELEGRAM_URL = 'https://t.me/turkdili_multilevel';
+const OTHER_PROJECTS_URL =
+  'https://turktilimarkazi.ai.studio/#/loyihalar/turk-tili-multilevel-kitoblari';
+
+// Curated floating stage motes for subtle theatrical hero ambiance (pure CSS transform/opacity)
+const STAGE_MOTES = [
+  { left: '12%', bottom: '8%', size: 4, duration: '11s', delay: '0s', driftX: '28px' },
+  { left: '24%', bottom: '4%', size: 3, duration: '13s', delay: '2s', driftX: '-20px' },
+  { left: '38%', bottom: '12%', size: 5, duration: '10s', delay: '1.2s', driftX: '18px' },
+  { left: '52%', bottom: '6%', size: 3, duration: '14s', delay: '3.5s', driftX: '-30px' },
+  { left: '66%', bottom: '10%', size: 4, duration: '12s', delay: '0.8s', driftX: '22px' },
+  { left: '78%', bottom: '5%', size: 3, duration: '11.5s', delay: '2.8s', driftX: '-16px' },
+  { left: '88%', bottom: '14%', size: 5, duration: '13.5s', delay: '4.2s', driftX: '-26px' },
+  { left: '46%', bottom: '2%', size: 4, duration: '15s', delay: '5s', driftX: '14px' },
+];
+
+// Curated popular clips showcase (diverse real scenes across levels & series)
+const POPULAR_CLIP_IDS = [
+  'muhtesem-yuzyil-matrakci',
+  'cukur-duygusal-anlar',
+  'cukur-kafayi-kirdi',
+  'sahane-hayatim-kahya',
+  'kardeslerim-sarma-yetenekleri',
+  'pepee-kustu',
+];
+
+function TelegramIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+    </svg>
+  );
+}
 
 function AppContent() {
   const [route, setRoute] = useState<RouteKey>('home');
   const [selectedLevel, setSelectedLevel] = useState<CefrLevel>('B1');
   const [activeSceneId, setActiveSceneId] = useState<string>(INITIAL_SCENES[0].id);
+
+  // Homepage interactive carousel & fanned series showcase state
+  const [clipOffset, setClipOffset] = useState(0);
+  const [featuredSeriesIdx, setFeaturedSeriesIdx] = useState(1); // default Çukur
 
   const [profile, setProfile] = useState<UserProfile>(() => loadProfile());
   const [savedWords, setSavedWords] = useState<SavedWord[]>(() => loadSavedWords());
@@ -65,6 +102,30 @@ function AppContent() {
   const activeContent =
     INITIAL_CATALOG.find((c) => c.id === activeScene.contentId) || INITIAL_CATALOG[0];
 
+  const popularClips = useMemo(() => {
+    const picked = POPULAR_CLIP_IDS.map((id) => INITIAL_SCENES.find((s) => s.id === id)).filter(
+      (s): s is SceneItem => Boolean(s),
+    );
+    return picked.length >= 3 ? picked : INITIAL_SCENES.slice(0, 6);
+  }, []);
+
+  const visibleClips = useMemo(() => {
+    const len = popularClips.length;
+    if (len === 0) return [];
+    const count = Math.min(3, len);
+    return Array.from({ length: count }, (_, i) => popularClips[(clipOffset + i) % len]);
+  }, [popularClips, clipOffset]);
+
+  const spotlightClip = popularClips[clipOffset % popularClips.length] || INITIAL_SCENES[0];
+  const spotlightClipContent =
+    INITIAL_CATALOG.find((c) => c.id === spotlightClip.contentId) || INITIAL_CATALOG[0];
+
+  const activeSeries = INITIAL_CATALOG[featuredSeriesIdx] || INITIAL_CATALOG[0];
+  const activeSeriesScenes = INITIAL_SCENES.filter((s) => s.contentId === activeSeries.id);
+  const activeSeriesCompleted = activeSeriesScenes.filter((s) =>
+    isSceneCompleted(s, progressMap[s.id]),
+  ).length;
+
   const showToast = useCallback((msg: string) => {
     setToast(msg);
     setTimeout(() => setToast((prev) => (prev === msg ? null : prev)), 3000);
@@ -75,15 +136,28 @@ function AppContent() {
   useEffect(() => saveProgressMap(progressMap), [progressMap]);
   useEffect(() => saveAttempts(attempts), [attempts]);
 
+  useEffect(() => {
+    document.documentElement.lang = uiLang;
+  }, [uiLang]);
+
   const openScene = (sceneId: string) => {
     setActiveSceneId(sceneId);
     setRoute('watch');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const scrollToLevels = () => {
-    const el = document.getElementById('darajalar');
-    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const openLevelsPage = (level?: CefrLevel) => {
+    if (level) setSelectedLevel(level);
+    setRoute('levels');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handlePrevClips = () => {
+    setClipOffset((prev) => (prev - 1 + popularClips.length) % popularClips.length);
+  };
+
+  const handleNextClips = () => {
+    setClipOffset((prev) => (prev + 1) % popularClips.length);
   };
 
   const handleSaveWord = (
@@ -170,10 +244,13 @@ function AppContent() {
       };
       const set = new Set(existing.completedCheckpoints || []);
       set.add(checkpointId);
+      const allCheckpointsDone =
+        activeScene.exercises.length > 0 && set.size >= activeScene.exercises.length;
       return {
         ...prev,
         [activeScene.id]: {
           ...existing,
+          completed: Boolean(existing.completed || allCheckpointsDone),
           completedCheckpoints: Array.from(set),
           lastWatchedAt: new Date().toISOString(),
         },
@@ -182,6 +259,37 @@ function AppContent() {
     if (isCorrect) {
       setProfile((prev) => ({ ...prev, points: prev.points + 15, ...computeNextStreak(prev) }));
     }
+  };
+
+  const handleToggleSceneCompleted = () => {
+    const currentlyDone = isSceneCompleted(activeScene, progressMap[activeScene.id]);
+    const nextDone = !currentlyDone;
+    setProgressMap((prev) => {
+      const existing = prev[activeScene.id];
+      return {
+        ...prev,
+        [activeScene.id]: {
+          sceneId: activeScene.id,
+          contentId: activeScene.contentId,
+          watchedSeconds: existing?.watchedSeconds || 0,
+          durationSeconds: existing?.durationSeconds || activeScene.durationSeconds,
+          completed: nextDone,
+          bestScore: existing?.bestScore || 0,
+          attemptsCount: nextDone ? existing?.attemptsCount || 0 : 0,
+          lastWatchedAt: new Date().toISOString(),
+          completedCheckpoints: nextDone ? existing?.completedCheckpoints || [] : [],
+        },
+      };
+    });
+    showToast(
+      nextDone
+        ? uiLang === 'uz'
+          ? 'Dars bajarildi deb belgilandi'
+          : 'Ders tamamlandı olarak işaretlendi'
+        : uiLang === 'uz'
+          ? 'Bajarildi belgisi olib tashlandi'
+          : 'Tamamlandı işareti kaldırıldı',
+    );
   };
 
   const handleQuizComplete = (correct: number, total: number, durationSeconds: number) => {
@@ -228,10 +336,19 @@ function AppContent() {
     );
   };
 
-  const levelScenes = INITIAL_SCENES.filter((s) => s.level === selectedLevel);
+  // Fanned card tilt angles matching the theatrical character deck
+  const fanStyles = [
+    { rotate: -9, tx: 0, ty: 26, scale: 0.88, z: 10 },
+    { rotate: -5, tx: 0, ty: 16, scale: 0.92, z: 20 },
+    { rotate: -2, tx: 0, ty: 8, scale: 0.96, z: 30 },
+    { rotate: 1, tx: 0, ty: 2, scale: 1.0, z: 40 },
+    { rotate: 4, tx: 0, ty: 10, scale: 0.95, z: 35 },
+    { rotate: 7, tx: 0, ty: 18, scale: 0.9, z: 25 },
+    { rotate: 10, tx: 0, ty: 28, scale: 0.86, z: 15 },
+  ];
 
   return (
-    <div className="min-h-screen bg-[#090b12] text-[#f3f0ea] flex flex-col">
+    <div className="min-h-screen bg-[#03060f] text-[#f3f0ea] flex flex-col">
       <Header
         route={route}
         uiLang={uiLang}
@@ -246,383 +363,601 @@ function AppContent() {
       />
 
       <main className="flex-1">
-        {/* HOME PAGE: Editorial Cinema-Learning Website */}
+        {/* HOME PAGE: Theatrical Spotlight Cinema Experience */}
         {route === 'home' && (
-          <div>
-            {/* 1. Full-Bleed Cinema Hero */}
-            <section className="relative overflow-hidden border-b border-white/[0.06]">
+          <div key="home" className="animate-page-enter">
+            {/* 1. THEATRICAL SPOTLIGHT HERO */}
+            <section className="relative min-h-[78vh] flex items-center justify-center overflow-hidden bg-[#02040a]">
+              {/* Slow Ken Burns cinema background */}
               <img
                 src={HERO_IMAGE}
                 alt="İstanbul Boğazı"
                 referrerPolicy="no-referrer"
-                className="absolute inset-0 w-full h-full object-cover object-center opacity-50 scale-[1.02]"
+                className="animate-ken-burns absolute inset-0 w-full h-full object-cover object-center opacity-50"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#090b12] via-[#090b12]/80 to-[#090b12]/35" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#090b12] via-transparent to-[#090b12]/45" />
 
-              <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 lg:py-32 grid lg:grid-cols-12 gap-12 items-center">
-                <div className="lg:col-span-7 space-y-7">
-                  <p className="text-xs font-mono uppercase tracking-[0.26em] text-[#d4a259]">
-                    {uiLang === 'uz'
-                      ? 'İzle · Dinle · Anla · Öğren'
-                      : 'İzle · Dinle · Anla · Öğren'}
-                  </p>
+              {/* Theatrical royal-blue & gold stage spotlight glows */}
+              <div
+                aria-hidden="true"
+                className="animate-stage-pulse pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[520px] rounded-full bg-[radial-gradient(circle,rgba(37,86,184,0.48)_0%,rgba(7,19,48,0.18)_48%,transparent_72%)] blur-2xl"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 w-[620px] h-[220px] rounded-full bg-[radial-gradient(circle,rgba(230,189,107,0.22)_0%,transparent_70%)] blur-2xl"
+              />
 
-                  <h1 className="font-display text-5xl sm:text-7xl lg:text-[5.25rem] font-semibold tracking-tight leading-[0.98] text-[#f3f0ea]">
-                    DİZİYLE{' '}
-                    <span className="italic font-normal text-[#d4a259] block sm:inline">
-                      TÜRKÇE
-                    </span>
-                  </h1>
+              {/* Measured scrim blending into obsidian */}
+              <div className="absolute inset-0 bg-gradient-to-b from-[#071330]/75 via-[#03060f]/55 to-[#02040a]" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_25%,rgba(2,4,10,0.88)_100%)]" />
 
-                  <p className="text-base sm:text-lg text-[#d6dce7] max-w-xl leading-relaxed font-normal">
-                    {uiLang === 'uz'
-                      ? 'Turk seriallari orqali jonli tilni o‘rganish uchun yaratilgan platforma. Subtitr bilan tomosha qiling, video pauza bo‘lganida ekranda chiqadigan testlarni bajaring va yangi so‘zlarni lug‘atingizda mustahkamlang.'
-                      : 'Türk dizileriyle canlı dili öğrenmek için tasarlanan platform. Altyazıyla izleyin, video durduğunda ekranda açılan testleri çözün ve yeni kelimeleri sözlüğünüzde pekiştirin.'}
-                  </p>
-
-                  <div className="flex flex-wrap items-center gap-3.5 pt-2">
-                    <button
-                      onClick={scrollToLevels}
-                      className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#9b1d3a] hover:bg-[#b52346] text-sm font-semibold text-[#f3f0ea] shadow-xl shadow-[#9b1d3a]/25 transition-all cursor-pointer"
-                    >
-                      {uiLang === 'uz' ? 'Darajalarni ko‘rish' : 'Seviyeleri keşfet'}
-                      <ArrowDown className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={() => {
-                        setRoute('vocabulary');
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 backdrop-blur-md text-sm font-medium text-[#f3f0ea] transition-colors cursor-pointer"
-                    >
-                      <BookOpen className="w-4 h-4 text-[#d4a259]" />
-                      {uiLang === 'uz' ? 'Mening lug‘atim' : 'Sözlüğüm'}
-                    </button>
-                  </div>
-
-                  {/* Quiet inline feature summary */}
-                  <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-4 text-xs sm:text-sm text-[#a8b2c5] border-t border-white/10 max-w-xl">
-                    <span className="inline-flex items-center gap-2">
-                      <Subtitles className="w-4 h-4 text-[#d4a259]" />
-                      {uiLang === 'uz' ? 'TR + UZ subtitr' : 'TR + UZ altyazı'}
-                    </span>
-                    <span className="inline-flex items-center gap-2">
-                      <HelpCircle className="w-4 h-4 text-[#d4a259]" />
-                      {uiLang === 'uz' ? 'Pauzali testlar' : 'Duraklamalı test'}
-                    </span>
-                    <span className="inline-flex items-center gap-2">
-                      <Headphones className="w-4 h-4 text-[#d4a259]" />
-                      {uiLang === 'uz' ? 'Diktant mashqi' : 'Dikte çalışması'}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Right atmospheric Istanbul editorial frame */}
-                <div className="lg:col-span-5 hidden lg:flex justify-end">
-                  <div className="relative w-[340px] aspect-[3/4] rounded-2xl overflow-hidden border border-[#d4a259]/30 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]">
-                    <img
-                      src={ATMOSPHERE_PHOTO}
-                      alt="Istanbul oqshomi"
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#090b12]/90 via-transparent to-[#090b12]/15" />
-                    <div className="absolute bottom-0 inset-x-0 p-6 space-y-1.5">
-                      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#d4a259]">
-                        {uiLang === 'uz' ? 'Haqiqiy dialoglar' : 'Gerçek diyaloglar'}
-                      </p>
-                      <p className="font-display text-2xl leading-snug text-[#f3f0ea]">
-                        {uiLang === 'uz'
-                          ? 'Eshitib, ko‘rib va tushunib o‘rganing.'
-                          : 'Duyarak, izleyerek ve anlayarak öğrenin.'}
-                      </p>
-                    </div>
-                  </div>
-                </div>
+              {/* Floating golden dust motes */}
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                {STAGE_MOTES.map((m, idx) => (
+                  <span
+                    key={idx}
+                    className="float-mote absolute rounded-full bg-[#f5d88f]"
+                    style={{
+                      left: m.left,
+                      bottom: m.bottom,
+                      width: m.size,
+                      height: m.size,
+                      boxShadow: '0 0 10px 2px rgba(245, 216, 143, 0.6)',
+                      ['--duration' as string]: m.duration,
+                      ['--delay' as string]: m.delay,
+                      ['--drift-x' as string]: m.driftX,
+                    }}
+                  />
+                ))}
               </div>
-            </section>
 
-            {/* 2. Platform Overview Band (What's inside) */}
-            <section className="bg-[#0d121d] border-b border-white/[0.06]">
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-12">
-                <div className="max-w-2xl space-y-3">
-                  <p className="text-xs font-mono uppercase tracking-[0.22em] text-[#d4a259]">
-                    {uiLang === 'uz' ? 'Saytda nimalar bor?' : 'Platformda neler var?'}
-                  </p>
-                  <h2 className="font-display text-3xl sm:text-4xl text-[#f3f0ea] leading-tight">
-                    {uiLang === 'uz'
-                      ? 'Har bir video sahnasi — to‘liq interaktiv dars'
-                      : 'Her video sahnesi — eksiksiz bir interaktif ders'}
-                  </h2>
-                </div>
+              {/* Centered theatrical title lockup */}
+              <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-24 sm:py-28 text-center space-y-6">
+                <p className="animate-hero-up-1 text-xs sm:text-sm font-mono tracking-[0.34em] uppercase text-[#c9d6eb]">
+                  {uiLang === 'uz'
+                    ? 'İzle · Dinle · Anla · Öğren'
+                    : 'İzle · Dinle · Anla · Öğren'}
+                </p>
 
-                <div className="grid md:grid-cols-3 gap-8 lg:gap-12">
-                  {[
-                    {
-                      num: '01',
-                      titleUz: 'Sinxron subtitrlar va so‘z tahlili',
-                      titleTr: 'Senkron altyazı ve kelime analizi',
-                      descUz:
-                        'Turkcha va o‘zbekcha subtitrlarni xohlagan rejimda (TR, UZ yoki ikkalasi) yoqing. Notanish so‘zni bossangiz, uning tarjimasi va grammatik izohi shu yerda ochiladi.',
-                      descTr:
-                        'Türkçe ve Özbekçe altyazıları dilediğiniz modda açın. Bilmediğiniz kelimeye tıkladığınızda anlamı ve dilbilgisi açıklaması anında görünür.',
-                    },
-                    {
-                      num: '02',
-                      titleUz: 'Video pauza bo‘lganda chiqadigan testlar',
-                      titleTr: 'Video durduğunda açılan testler',
-                      descUz:
-                        'Muhim gap tugashi bilan video avtomatik to‘xtaydi va o‘sha joyda test paydo bo‘ladi. To‘g‘ri javobni tanlaganingizdan so‘ng video yana davom etadi.',
-                      descTr:
-                        'Önemli cümle bittiğinde video otomatik duraklar ve doğrudan video ekranında test açılır. Cevapladıktan sonra video kaldığı yerden devam eder.',
-                    },
-                    {
-                      num: '03',
-                      titleUz: 'Diktant va shaxsiy lug‘at',
-                      titleTr: 'Dikte ve kişisel sözlük',
-                      descUz:
-                        'Eshitgan gapingizni yozib tekshiring, yangi so‘zlarni lug‘atingizga saqlang va kartochkalar orqali takrorlab yodda saqlang.',
-                      descTr:
-                        'Duyduğunuz cümleyi yazarak kontrol edin, yeni kelimeleri sözlüğünüze ekleyin ve kartlarla tekrar ederek pekiştirin.',
-                    },
-                  ].map((item) => (
-                    <div
-                      key={item.num}
-                      className="space-y-3 pt-5 border-t border-white/15"
-                    >
-                      <span className="font-mono text-xs tracking-widest text-[#d4a259]">
-                        {item.num}
+                <h1 className="animate-hero-up-2 font-display text-4xl sm:text-6xl lg:text-[4.45rem] font-bold tracking-tight leading-[1.06] [text-wrap:balance] drop-shadow-[0_12px_36px_rgba(0,0,0,0.85)]">
+                  {uiLang === 'uz' ? (
+                    <>
+                      <span className="animate-gold-text">
+                        Turk tilini seriallar bilan o‘rganing,
                       </span>
-                      <h3 className="font-display text-2xl text-[#f3f0ea] leading-snug">
-                        {uiLang === 'uz' ? item.titleUz : item.titleTr}
-                      </h3>
-                      <p className="text-sm text-[#9da6b8] leading-relaxed">
-                        {uiLang === 'uz' ? item.descUz : item.descTr}
-                      </p>
-                    </div>
-                  ))}
+                      <br />
+                      <span className="italic font-medium text-[#f3f0ea]">
+                        hayot ichida kashf eting!
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="animate-gold-text">
+                        Türkçeyi Dizilerle Öğren,
+                      </span>
+                      <br />
+                      <span className="italic font-medium text-[#f3f0ea]">
+                        Hayatın İçinde Keşfet!
+                      </span>
+                    </>
+                  )}
+                </h1>
+
+                <p className="animate-hero-up-3 mx-auto max-w-2xl text-sm sm:text-lg text-[#d8e1f0] leading-relaxed font-normal drop-shadow-[0_4px_18px_rgba(0,0,0,0.8)]">
+                  {uiLang === 'uz'
+                    ? 'Sevimli turk seriallaringizni tomosha qilar ekansiz, turk tilini rivojlantiring. Haqiqiy dialoglarni kashf eting, yangi so‘zlarni o‘rganing va interaktiv mashqlar bilan bilimingizni mustahkamlang.'
+                    : 'Sevdiğiniz Türk dizilerini izlerken Türkçenizi geliştirin. Gerçek diyalogları keşfedin, yeni kelimeler öğrenin ve interaktif alıştırmalarla bilginizi pekiştirin.'}
+                </p>
+
+                {/* Strictly ONE main hero button with theatrical sheen sweep */}
+                <div className="animate-hero-up-4 pt-3 flex justify-center">
+                  <button
+                    onClick={() => openLevelsPage()}
+                    className="btn-sheen inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-[#9b1d3a] hover:bg-[#be2549] text-sm sm:text-base font-semibold text-[#f3f0ea] shadow-[0_14px_40px_-8px_rgba(155,29,58,0.75)] ring-1 ring-white/20 transition-all duration-200 hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
+                  >
+                    {uiLang === 'uz' ? 'Seriallarni kashf etish' : 'Dizileri keşfet'}
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
                 </div>
               </div>
             </section>
 
-            {/* 3. Levels (Darajalar) & Videos Inside */}
-            <section
-              id="darajalar"
-              className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 space-y-10 scroll-mt-16"
-            >
-              <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/[0.08] pb-8">
-                <div className="space-y-2">
-                  <p className="text-xs font-mono uppercase tracking-[0.22em] text-[#d4a259]">
-                    {uiLang === 'uz' ? 'A1 dan C1 gacha' : 'A1’den C1’e'}
-                  </p>
-                  <h2 className="font-display text-3xl sm:text-5xl text-[#f3f0ea]">
-                    {uiLang === 'uz' ? 'Darajalar' : 'Seviyeler'}
-                  </h2>
-                  <p className="text-sm sm:text-base text-[#9da6b8] max-w-xl">
-                    {uiLang === 'uz'
-                      ? 'O‘zingizga mos darajani tanlang va uning ichidagi video darslarni boshlang.'
-                      : 'Seviyenizi seçin ve içindeki video derslere başlayın.'}
-                  </p>
-                </div>
+            {/* 2. ATMOSPHERIC SYNOPSIS BAND (matching reference SINOPSIS) */}
+            <section className="relative overflow-hidden py-24 sm:py-32 bg-[#02040a]">
+              <img
+                src={ATMOSPHERE_PHOTO}
+                alt="Istanbul oqshomi"
+                referrerPolicy="no-referrer"
+                className="animate-ken-burns absolute inset-0 w-full h-full object-cover object-center opacity-45"
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-[#02040a] via-[#061129]/60 to-[#02040a]" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(3,6,15,0.45)_0%,rgba(2,4,10,0.92)_100%)]" />
 
-                {/* Clean horizontal segmented level tabs */}
-                <div className="flex flex-wrap items-center gap-1.5 bg-[#111726] border border-white/10 rounded-full p-1.5">
-                  {LEVELS.map((lv) => {
-                    const count = INITIAL_SCENES.filter((s) => s.level === lv).length;
-                    const active = selectedLevel === lv;
-                    return (
-                      <button
-                        key={lv}
-                        onClick={() => setSelectedLevel(lv)}
-                        className={`px-4 py-2 rounded-full text-xs sm:text-sm font-mono font-semibold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
-                          active
-                            ? 'bg-[#d4a259] text-[#090b12] shadow-md'
-                            : 'text-[#c8cfdc] hover:text-[#f3f0ea] hover:bg-white/[0.06]'
-                        }`}
-                      >
-                        <span>{lv}</span>
-                        {count > 0 && (
-                          <span
-                            className={`text-[11px] tabular-nums ${
-                              active ? 'text-[#090b12]/70' : 'text-[#d4a259]'
-                            }`}
-                          >
-                            · {count}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
+              <Reveal className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 text-center space-y-6">
+                <h2 className="font-display text-3xl sm:text-5xl font-semibold tracking-[0.26em] text-[#f3f0ea] uppercase">
+                  HİKÂYE
+                </h2>
+                <div className="w-16 h-[1px] mx-auto bg-gradient-to-r from-transparent via-[#e6bd6b] to-transparent" />
+                <p className="text-sm sm:text-lg text-[#e0e6f2] leading-relaxed sm:leading-loose">
+                  {uiLang === 'uz'
+                    ? 'DİZİYLE TÜRKÇE — sevimli turk seriallari va multfilmlarining qisqa sahnalari orqali jonli nutqni o‘rganish platformasi. Har bir videoda sinxron turkcha-o‘zbekcha subtitrlar, gapni bosib so‘z ma’nosini ko‘rish, avtomatik pauza bo‘ladigan interaktiv testlar va eshitib yozish diktanti jamlangan.'
+                    : 'DİZİYLE TÜRKÇE — sevilen Türk dizileri ve çizgi filmlerin kısa sahneleriyle canlı Türkçeyi öğrenme platformu. Her videoda senkron Türkçe-Özbekçe altyazılar, kelime analizi, otomatik duraklamalı testler ve dikte çalışması bir aradadır.'}
+                </p>
+
+                <div className="pt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm font-mono text-[#c9d6eb]">
+                  <span>{uiLang === 'uz' ? 'TR + UZ subtitr' : 'TR + UZ altyazı'}</span>
+                  <span className="text-[#e6bd6b]" aria-hidden="true">·</span>
+                  <span>{uiLang === 'uz' ? 'Pauzali testlar' : 'Duraklamalı test'}</span>
+                  <span className="text-[#e6bd6b]" aria-hidden="true">·</span>
+                  <span>{uiLang === 'uz' ? 'Diktant va lug‘at' : 'Dikte ve sözlük'}</span>
                 </div>
+              </Reveal>
+            </section>
+
+            {/* 3. POPULAR CLIPS CAROUSEL (matching reference POPULAR CLIP) */}
+            <section className="relative overflow-hidden py-20 sm:py-28 bg-[#02040a]">
+              {/* Backlit stage image & royal-blue halo behind spotlight play button */}
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] flex items-center justify-center overflow-hidden">
+                <img
+                  key={spotlightClip.id}
+                  src={spotlightClip.posterUrl || spotlightClipContent.posterUrl}
+                  alt=""
+                  aria-hidden="true"
+                  referrerPolicy="no-referrer"
+                  className="animate-spotlight-swap h-[390px] w-auto object-cover opacity-50 [mask-image:radial-gradient(ellipse_at_center,black_22%,transparent_72%)]"
+                />
+                <div className="absolute w-[520px] h-[340px] rounded-full bg-[radial-gradient(circle,rgba(37,86,184,0.48)_0%,transparent_70%)] blur-3xl animate-stage-pulse" />
               </div>
 
-              {/* Selected level details & videos inside */}
-              <div className="space-y-6">
-                <div className="flex flex-wrap items-baseline justify-between gap-4">
-                  <div className="space-y-1">
-                    <h3 className="font-display text-2xl sm:text-3xl text-[#f3f0ea]">
-                      {selectedLevel} —{' '}
-                      {uiLang === 'uz'
-                        ? LEVEL_INFO[selectedLevel].nameUz
-                        : LEVEL_INFO[selectedLevel].nameTr}
-                    </h3>
-                    <p className="text-sm text-[#9da6b8]">
-                      {uiLang === 'uz'
-                        ? LEVEL_INFO[selectedLevel].descUz
-                        : LEVEL_INFO[selectedLevel].descTr}
-                    </p>
+              <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
+                {/* Centered POPULAR CLIP Banner + Pulsing Spotlight Play Button */}
+                <Reveal className="flex flex-col items-center text-center gap-6 pt-8">
+                  <div className="px-7 py-2.5 bg-white/15 backdrop-blur-md border border-white/25 rounded-sm shadow-[0_12px_35px_rgba(0,0,0,0.65)]">
+                    <h2 className="font-mono text-sm sm:text-base font-semibold tracking-[0.28em] text-[#f3f0ea] uppercase">
+                      {uiLang === 'uz' ? 'MASHHUR LAVHALAR' : 'POPÜLER SAHNELER'}
+                    </h2>
                   </div>
-                  <span className="text-xs font-mono text-[#9da6b8] tabular-nums">
-                    {LEVEL_INFO[selectedLevel].targetWpm}
-                  </span>
-                </div>
 
-                {levelScenes.length > 0 ? (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                    {levelScenes.map((scene) => {
+                  {/* Animated Play trigger with expanding stage ripple rings */}
+                  <button
+                    onClick={() => openScene(spotlightClip.id)}
+                    aria-label={spotlightClip.title}
+                    className="relative group w-20 h-20 rounded-full flex items-center justify-center cursor-pointer"
+                  >
+                    <span className="animate-play-ripple absolute inset-0 rounded-full border-2 border-[#4d8dff]/80" />
+                    <span className="animate-play-ripple-delayed absolute inset-0 rounded-full border border-[#e6bd6b]/70" />
+                    <span className="relative w-16 h-16 rounded-full bg-gradient-to-br from-[#1d4ed8] to-[#0b235a] border-2 border-white/90 flex items-center justify-center shadow-[0_0_32px_rgba(59,130,246,0.75)] group-hover:scale-110 transition-transform duration-200">
+                      <Play className="w-7 h-7 text-white fill-white ml-1" />
+                    </span>
+                  </button>
+
+                  <p className="text-xs sm:text-sm text-[#c9d6eb] font-medium">
+                    — {spotlightClip.title} ({spotlightClipContent.title}) —
+                  </p>
+                </Reveal>
+
+                {/* 3-Card Interactive Carousel with Left / Right Arrows */}
+                <Reveal delayMs={120} className="relative flex items-center gap-2 sm:gap-5">
+                  <button
+                    onClick={handlePrevClips}
+                    aria-label={uiLang === 'uz' ? 'Oldingi' : 'Önceki'}
+                    className="shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-[#c9d6eb] hover:text-[#f5d88f] hover:bg-white/[0.08] transition-all duration-200 hover:-translate-x-0.5 cursor-pointer"
+                  >
+                    <ChevronLeft className="w-7 h-7 sm:w-8 sm:h-8 stroke-[1.75]" />
+                  </button>
+
+                  <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-5">
+                    {visibleClips.map((scene, idx) => {
                       const content =
                         INITIAL_CATALOG.find((c) => c.id === scene.contentId) || INITIAL_CATALOG[0];
-                      const prog = progressMap[scene.id];
+                      const done = isSceneCompleted(scene, progressMap[scene.id]);
                       return (
                         <article
-                          key={scene.id}
+                          key={`${scene.id}_${clipOffset}`}
                           onClick={() => openScene(scene.id)}
-                          className="group rounded-xl overflow-hidden bg-[#111726] border border-white/10 hover:border-[#d4a259]/50 transition-all duration-200 cursor-pointer flex flex-col"
+                          style={{ animationDelay: `${idx * 75}ms` }}
+                          className="animate-card-reveal group cursor-pointer flex flex-col items-center text-center space-y-3"
                         >
-                          <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#0e1320]">
+                          <div className="cinema-card-glow relative w-full aspect-[16/10] rounded-sm overflow-hidden bg-[#0a1428] border border-white/25 transition-all duration-300 group-hover:-translate-y-1.5">
                             <img
                               src={scene.posterUrl || content.posterUrl}
                               alt={scene.title}
-                              className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                              referrerPolicy="no-referrer"
+                              className="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-500"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-[#090b12]/90 via-transparent to-transparent" />
-                            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                              <span className="w-11 h-11 rounded-full bg-[#9b1d3a]/95 text-[#f3f0ea] flex items-center justify-center shadow-lg">
-                                <Play className="w-5 h-5 fill-current ml-0.5" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-[#02040a]/85 via-black/15 to-transparent" />
+                            <div className="absolute inset-0 flex items-center justify-center">
+                              <span className="w-11 h-11 rounded-full bg-white/20 backdrop-blur-sm border border-white/80 flex items-center justify-center text-white group-hover:bg-[#9b1d3a] group-hover:border-[#f5d88f] group-hover:scale-110 transition-all duration-250 shadow-lg">
+                                <Play className="w-4 h-4 fill-current ml-0.5" />
                               </span>
                             </div>
-                            <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-[#090b12]/75 backdrop-blur-sm text-[10px] font-mono tabular-nums text-[#f3f0ea] inline-flex items-center gap-1">
-                              <Clock className="w-2.5 h-2.5 text-[#d4a259]" />
+                            {done && (
+                              <span className="absolute top-2 left-2 px-2 py-0.5 rounded-sm bg-emerald-600/95 text-[10px] font-mono font-semibold text-white inline-flex items-center gap-1">
+                                <CheckCircle2 className="w-3 h-3" />
+                                {uiLang === 'uz' ? 'Bajarildi' : 'Tamamlandı'}
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="space-y-0.5 px-1">
+                            <h3 className="text-sm sm:text-base font-semibold text-[#f3f0ea] group-hover:text-[#f5d88f] transition-colors line-clamp-1">
+                              -{scene.title}-
+                            </h3>
+                            <p className="text-xs text-[#9eb0cc]">{content.title}</p>
+                          </div>
+
+                          <div className="w-3/4 h-[1px] bg-white/25" />
+
+                          <div className="flex items-center gap-2 text-[11px] font-mono text-[#c9d6eb] tabular-nums">
+                            <span className="text-[#e6bd6b] font-semibold">{scene.level}</span>
+                            <span aria-hidden="true">·</span>
+                            <span className="inline-flex items-center gap-1">
+                              <Clock className="w-3 h-3 opacity-80" />
                               {formatTime(scene.durationSeconds)}
                             </span>
-                            {prog?.bestScore ? (
-                              <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-emerald-600/90 text-[10px] font-mono text-white inline-flex items-center gap-1">
-                                <CheckCircle2 className="w-2.5 h-2.5" />
-                                {prog.bestScore}%
-                              </span>
-                            ) : null}
-                            <div className="absolute bottom-0 inset-x-0 p-3 space-y-0.5">
-                              <p className="text-[10px] font-mono text-[#d4a259] truncate">
-                                {content.title}
-                              </p>
-                              <h4 className="text-sm font-semibold text-[#f3f0ea] leading-snug line-clamp-2">
-                                {scene.title}
-                              </h4>
-                              <p className="text-[11px] text-[#9da6b8] tabular-nums">
-                                {scene.subtitles.length} {uiLang === 'uz' ? 'subtitr' : 'altyazı'} ·{' '}
-                                {scene.exercises.length} {uiLang === 'uz' ? 'test' : 'test'}
-                              </p>
-                            </div>
+                            <span aria-hidden="true">·</span>
+                            <span>
+                              {scene.exercises.length} {uiLang === 'uz' ? 'test' : 'test'}
+                            </span>
                           </div>
                         </article>
                       );
                     })}
                   </div>
-                ) : (
-                  <div className="rounded-2xl bg-[#111726]/70 border border-dashed border-white/15 px-6 py-16 text-center space-y-3">
-                    <p className="font-display text-2xl text-[#f3f0ea]">
-                      {uiLang === 'uz'
-                        ? `${selectedLevel} darajasi tayyorlanmoqda`
-                        : `${selectedLevel} seviyesi hazırlanıyor`}
-                    </p>
-                    <p className="text-sm text-[#9da6b8] max-w-md mx-auto">
-                      {uiLang === 'uz'
-                        ? 'Tez kunda ushbu darajaga ham yangi videolar va pauzali testlar qo‘shiladi. Hozircha A2, B1, B2 va C1 darajalaridagi darslarni sinab ko‘rishingiz mumkin.'
-                        : 'Yakında bu seviyeye de yeni videolar ve testler eklenecek. Şimdilik A2, B1, B2 ve C1 seviyelerindeki dersleri deneyebilirsiniz.'}
-                    </p>
-                    <div className="pt-2">
-                      <button
-                        onClick={() => setSelectedLevel('B1')}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#9b1d3a] hover:bg-[#b52346] text-sm font-semibold text-[#f3f0ea] cursor-pointer"
-                      >
-                        {uiLang === 'uz' ? 'B1 darajasiga o‘tish' : 'B1 seviyesine git'}
-                        <ArrowRight className="w-4 h-4" />
-                      </button>
+
+                  <button
+                    onClick={handleNextClips}
+                    aria-label={uiLang === 'uz' ? 'Keyingi' : 'Sonraki'}
+                    className="shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-[#c9d6eb] hover:text-[#f5d88f] hover:bg-white/[0.08] transition-all duration-200 hover:translate-x-0.5 cursor-pointer"
+                  >
+                    <ChevronRight className="w-7 h-7 sm:w-8 sm:h-8 stroke-[1.75]" />
+                  </button>
+                </Reveal>
+              </div>
+            </section>
+
+            {/* 4. FANNED SERIES SHOWCASE DECK (matching reference CHARACTERS section) */}
+            <section className="relative overflow-hidden py-24 sm:py-32 bg-[#040a18] border-y border-white/[0.08]">
+              {/* Blurred dynamic backdrop from active selected series */}
+              <img
+                key={`bg-${activeSeries.id}`}
+                src={activeSeries.bannerUrl || activeSeries.posterUrl}
+                alt=""
+                aria-hidden="true"
+                referrerPolicy="no-referrer"
+                className="animate-spotlight-swap absolute inset-0 w-full h-full object-cover object-center opacity-20 blur-sm scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#040a18]/92 via-[#040a18]/78 to-[#071330]/92" />
+
+              <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+                {/* Left: Outlined Label + Fanned Interactive Poster Deck */}
+                <Reveal className="lg:col-span-7 space-y-10">
+                  <div className="inline-block px-5 py-2 border border-white/65 bg-[#040a18]/60 backdrop-blur-sm">
+                    <h2 className="font-mono text-sm sm:text-base font-semibold tracking-[0.26em] text-[#f3f0ea] uppercase">
+                      {uiLang === 'uz' ? 'SERIALLAR' : 'DİZİLER'}
+                    </h2>
+                  </div>
+
+                  {/* Fanned overlapping cards */}
+                  <div className="flex items-end justify-start sm:justify-center py-6 px-2 overflow-x-auto no-scrollbar">
+                    {INITIAL_CATALOG.map((item, idx) => {
+                      const isActive = idx === featuredSeriesIdx;
+                      const style = fanStyles[idx % fanStyles.length];
+                      return (
+                        <button
+                          key={item.id}
+                          onClick={() => setFeaturedSeriesIdx(idx)}
+                          onMouseEnter={() => setFeaturedSeriesIdx(idx)}
+                          aria-label={item.title}
+                          style={{
+                            transform: isActive
+                              ? 'rotate(0deg) translate3d(0, -18px, 0) scale(1.08)'
+                              : `rotate(${style.rotate}deg) translate3d(0, ${style.ty}px, 0) scale(${style.scale})`,
+                            zIndex: isActive ? 60 : style.z,
+                            marginLeft: idx === 0 ? 0 : '-1.4rem',
+                          }}
+                          className={`relative shrink-0 w-24 sm:w-28 md:w-32 aspect-[3/4] rounded-md overflow-hidden border transition-all duration-300 ease-out cursor-pointer focus:outline-none ${
+                            isActive
+                              ? 'border-[#e6bd6b] shadow-[0_24px_48px_-10px_rgba(0,0,0,0.95),0_0_32px_rgba(230,189,107,0.45)]'
+                              : 'border-white/25 opacity-75 hover:opacity-100 shadow-[0_14px_30px_rgba(0,0,0,0.75)]'
+                          }`}
+                        >
+                          <img
+                            src={item.posterUrl}
+                            alt={item.title}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover object-top"
+                          />
+                          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/85 to-transparent" />
+                          <span className="absolute bottom-1.5 inset-x-1 text-[10px] font-medium text-[#f3f0ea] truncate text-center">
+                            {item.title}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <p className="text-xs sm:text-sm text-[#9eb0cc]">
+                    {uiLang === 'uz'
+                      ? 'Serial ustiga bosing yoki kursingizni olib boring — o‘ng tomonda batafsil ma’lumot ochiladi.'
+                      : 'Bir diziye tıklayın veya üzerine gelin — sağ tarafta detayları görünür.'}
+                  </p>
+                </Reveal>
+
+                {/* Right: Spotlight Active Series Portrait */}
+                <Reveal delayMs={140} className="lg:col-span-5 flex flex-col items-center text-center space-y-4">
+                  <div
+                    key={activeSeries.id}
+                    onClick={() => openLevelsPage(activeSeries.level)}
+                    className="animate-spotlight-swap group relative w-full max-w-[300px] aspect-[3/4] rounded-lg overflow-hidden border border-[#e6bd6b]/45 shadow-[0_28px_70px_-14px_rgba(0,0,0,0.92),0_0_46px_-8px_rgba(37,86,184,0.45)] cursor-pointer"
+                  >
+                    <img
+                      src={activeSeries.posterUrl}
+                      alt={activeSeries.title}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#03060f]/95 via-transparent to-transparent" />
+                    <div className="absolute bottom-0 inset-x-0 p-5 text-left space-y-1.5">
+                      <p className="text-xs font-mono text-[#e6bd6b]">
+                        {activeSeries.level} · {activeSeriesScenes.length}{' '}
+                        {uiLang === 'uz' ? 'video' : 'video'}
+                        {activeSeriesCompleted > 0
+                          ? ` · ${activeSeriesCompleted}/${activeSeriesScenes.length} ✓`
+                          : ''}
+                      </p>
+                      <p className="text-xs text-[#d6e0f0] line-clamp-2 leading-relaxed">
+                        {uiLang === 'uz' ? activeSeries.descriptionUz : activeSeries.descriptionTr}
+                      </p>
                     </div>
                   </div>
-                )}
+
+                  <div className="space-y-2">
+                    <h3 className="font-display text-2xl sm:text-3xl text-[#f3f0ea]">
+                      - {activeSeries.title} -
+                    </h3>
+                    <button
+                      onClick={() => openLevelsPage(activeSeries.level)}
+                      className="btn-sheen inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#10234d] hover:bg-[#1a397a] border border-white/20 text-xs sm:text-sm font-semibold text-[#f3f0ea] transition-colors cursor-pointer"
+                    >
+                      {uiLang === 'uz'
+                        ? `${activeSeries.level} darslarini ochish`
+                        : `${activeSeries.level} derslerini aç`}
+                      <ArrowRight className="w-3.5 h-3.5 text-[#e6bd6b]" />
+                    </button>
+                  </div>
+                </Reveal>
+              </div>
+            </section>
+
+            {/* 5. COMPACT LEVELS STRIP (A1–C1) */}
+            <section
+              id="darajalar"
+              className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-8 scroll-mt-16"
+            >
+              <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/[0.1] pb-6">
+                <div className="space-y-2">
+                  <p className="text-xs font-mono uppercase tracking-[0.22em] text-[#e6bd6b]">
+                    {uiLang === 'uz' ? 'A1 dan C1 gacha' : 'A1’den C1’e'}
+                  </p>
+                  <h2 className="font-display text-3xl sm:text-4xl text-[#f3f0ea]">
+                    {uiLang === 'uz' ? 'Darajalar' : 'Seviyeler'}
+                  </h2>
+                </div>
+
+                <button
+                  onClick={() => openLevelsPage()}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0b1630] hover:bg-[#13254f] border border-[#e6bd6b]/40 text-sm font-semibold text-[#f3f0ea] transition-colors cursor-pointer self-start sm:self-auto whitespace-nowrap"
+                >
+                  {uiLang === 'uz' ? 'Barcha darajalar' : 'Tüm seviyeler'}
+                  <ArrowRight className="w-4 h-4 text-[#e6bd6b]" />
+                </button>
+              </Reveal>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                {LEVELS.map((lv, idx) => {
+                  const scenes = INITIAL_SCENES.filter((s) => s.level === lv);
+                  const completed = scenes.filter((s) =>
+                    isSceneCompleted(s, progressMap[s.id]),
+                  ).length;
+                  const allDone = scenes.length > 0 && completed === scenes.length;
+                  return (
+                    <Reveal key={lv} delayMs={idx * 65}>
+                      <button
+                        onClick={() => openLevelsPage(lv)}
+                        className={`group w-full h-full text-left rounded-md bg-[#0b1630]/85 border p-5 transition-all duration-300 hover:-translate-y-1 cursor-pointer flex flex-col justify-between gap-4 ${
+                          allDone
+                            ? 'border-emerald-500/45 hover:border-emerald-400/75'
+                            : 'border-white/12 hover:border-[#e6bd6b]/55'
+                        }`}
+                      >
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-2xl font-bold text-[#e6bd6b] inline-flex items-center gap-1.5">
+                              {lv}
+                              {allDone && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
+                            </span>
+                            <span
+                              className={`text-xs font-mono tabular-nums ${
+                                allDone ? 'text-emerald-400' : 'text-[#9eb0cc]'
+                              }`}
+                            >
+                              {scenes.length > 0
+                                ? completed > 0
+                                  ? `${completed}/${scenes.length}`
+                                  : `${scenes.length} ${uiLang === 'uz' ? 'video' : 'video'}`
+                                : uiLang === 'uz'
+                                  ? 'Tez kunda'
+                                  : 'Yakında'}
+                            </span>
+                          </div>
+                          <h3 className="font-display text-lg text-[#f3f0ea]">
+                            {uiLang === 'uz' ? LEVEL_INFO[lv].nameUz : LEVEL_INFO[lv].nameTr}
+                          </h3>
+                          <p className="text-xs text-[#9eb0cc] leading-relaxed">
+                            {uiLang === 'uz' ? LEVEL_INFO[lv].descUz : LEVEL_INFO[lv].descTr}
+                          </p>
+                        </div>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#e6bd6b] group-hover:translate-x-1 transition-transform">
+                          {uiLang === 'uz' ? 'Darslarni ko‘rish' : 'Dersleri gör'}
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </span>
+                      </button>
+                    </Reveal>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* 6. TELEGRAM, OTHER PROJECTS & PROJECT OWNER */}
+            <section className="bg-[#050c1f] border-t border-white/[0.08]">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 space-y-6">
+                <div className="grid md:grid-cols-2 gap-6">
+                  <Reveal>
+                    <div className="h-full rounded-md bg-[#0b1630] border border-white/12 p-6 sm:p-7 flex flex-col justify-between gap-5 transition-colors hover:border-[#e6bd6b]/40">
+                      <div className="space-y-2">
+                        <p className="text-xs font-mono uppercase tracking-[0.22em] text-[#e6bd6b]">
+                          {uiLang === 'uz' ? 'Telegram kanal' : 'Telegram kanalı'}
+                        </p>
+                        <h3 className="font-display text-2xl text-[#f3f0ea]">
+                          {uiLang === 'uz'
+                            ? 'O‘rganishda birga davom etaylik!'
+                            : 'Öğrenmeye Birlikte Devam Edelim!'}
+                        </h3>
+                        <p className="text-sm text-[#9eb0cc] leading-relaxed">
+                          {uiLang === 'uz'
+                            ? 'Yangi video darslar, foydali iboralar va muntazam turk tili materiallaridan xabardor bo‘lish uchun Telegram kanalimizga qo‘shiling.'
+                            : 'Yeni video dersler, faydalı ifadeler ve düzenli Türkçe içeriklerden haberdar olmak için Telegram kanalımıza katılın.'}
+                        </p>
+                      </div>
+                      <div>
+                        <a
+                          href={TELEGRAM_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn-sheen inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#9b1d3a] hover:bg-[#be2549] text-sm font-semibold text-[#f3f0ea] transition-colors whitespace-nowrap"
+                        >
+                          <TelegramIcon className="w-4 h-4" />
+                          {uiLang === 'uz' ? 'Telegram kanaliga qo‘shiling' : 'Telegram Kanalına Katıl'}
+                        </a>
+                      </div>
+                    </div>
+                  </Reveal>
+
+                  <Reveal delayMs={110}>
+                    <div className="h-full rounded-md bg-[#0b1630] border border-white/12 p-6 sm:p-7 flex flex-col justify-between gap-5 transition-colors hover:border-[#e6bd6b]/40">
+                      <div className="space-y-2">
+                        <p className="text-xs font-mono uppercase tracking-[0.22em] text-[#e6bd6b]">
+                          {uiLang === 'uz' ? 'Boshqa loyihalar' : 'Diğer projeler'}
+                        </p>
+                        <h3 className="font-display text-2xl text-[#f3f0ea]">
+                          {uiLang === 'uz'
+                            ? 'Boshqa ta’lim loyihalarimiz'
+                            : 'Diğer Eğitim Projelerimiz'}
+                        </h3>
+                        <p className="text-sm text-[#9eb0cc] leading-relaxed">
+                          {uiLang === 'uz'
+                            ? 'Turk tili va Multilevel imtihonlariga tayyorgarlik uchun yaratilgan kitoblar va qo‘shimcha ta’lim loyihalari bilan tanishing.'
+                            : 'Türkçe ve Multilevel sınavlarına hazırlık için hazırlanan kitapları ve ek eğitim projelerimizi inceleyin.'}
+                        </p>
+                      </div>
+                      <div>
+                        <a
+                          href={OTHER_PROJECTS_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn-sheen inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#13254f] hover:bg-[#1c3673] border border-[#e6bd6b]/40 text-sm font-semibold text-[#f3f0ea] transition-colors whitespace-nowrap"
+                        >
+                          {uiLang === 'uz' ? 'Barcha loyihalarni ko‘rish' : 'Tüm projeleri gör'}
+                          <ArrowUpRight className="w-4 h-4 text-[#e6bd6b]" />
+                        </a>
+                      </div>
+                    </div>
+                  </Reveal>
+                </div>
               </div>
             </section>
           </div>
         )}
 
+        {/* DEDICATED LEVELS PAGE */}
+        {route === 'levels' && (
+          <div key="levels" className="animate-page-enter">
+            <LevelsPage
+              uiLang={uiLang}
+              selectedLevel={selectedLevel}
+              progressMap={progressMap}
+              onSelectLevel={setSelectedLevel}
+              onOpenScene={openScene}
+            />
+          </div>
+        )}
+
         {/* WATCH PAGE */}
         {route === 'watch' && (
-          <VideoLearningPlayer
-            content={activeContent}
-            scene={activeScene}
-            uiLang={uiLang}
-            initialSubMode={profile.preferredSubMode}
-            autoPauseDefault={profile.autoPauseCheckpoints}
-            savedWords={savedWords}
-            completedCheckpoints={progressMap[activeScene.id]?.completedCheckpoints || []}
-            nextScene={(() => {
-              const idx = INITIAL_SCENES.findIndex((s) => s.id === activeScene.id);
-              return idx >= 0 && idx + 1 < INITIAL_SCENES.length ? INITIAL_SCENES[idx + 1] : null;
-            })()}
-            onSelectNextScene={(nextId) => openScene(nextId)}
-            onBack={() => {
-              setRoute('home');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            onSaveWord={handleSaveWord}
-            onCheckpointCompleted={handleCheckpointCompleted}
-            onProgressUpdate={handleProgressUpdate}
-            onQuizComplete={handleQuizComplete}
-          />
+          <div key={`watch-${activeScene.id}`} className="animate-page-enter">
+            <VideoLearningPlayer
+              content={activeContent}
+              scene={activeScene}
+              uiLang={uiLang}
+              initialSubMode={profile.preferredSubMode}
+              autoPauseDefault={profile.autoPauseCheckpoints}
+              savedWords={savedWords}
+              completedCheckpoints={progressMap[activeScene.id]?.completedCheckpoints || []}
+              isCompleted={isSceneCompleted(activeScene, progressMap[activeScene.id])}
+              onToggleCompleted={handleToggleSceneCompleted}
+              nextScene={(() => {
+                const idx = INITIAL_SCENES.findIndex((s) => s.id === activeScene.id);
+                return idx >= 0 && idx + 1 < INITIAL_SCENES.length ? INITIAL_SCENES[idx + 1] : null;
+              })()}
+              onSelectNextScene={(nextId) => openScene(nextId)}
+              onBack={() => openLevelsPage(activeScene.level)}
+              onSaveWord={handleSaveWord}
+              onCheckpointCompleted={handleCheckpointCompleted}
+              onProgressUpdate={handleProgressUpdate}
+              onQuizComplete={handleQuizComplete}
+            />
+          </div>
         )}
 
         {/* VOCABULARY PAGE */}
         {route === 'vocabulary' && (
-          <VocabularySection
-            words={savedWords}
-            uiLang={uiLang}
-            defaultLevel={profile.level}
-            onAddWord={handleSaveWord}
-            onReviewWord={handleReviewWord}
-            onDeleteWord={(id) => setSavedWords((prev) => prev.filter((w) => w.id !== id))}
-          />
+          <div key="vocabulary" className="animate-page-enter">
+            <VocabularySection
+              words={savedWords}
+              uiLang={uiLang}
+              defaultLevel={profile.level}
+              onAddWord={handleSaveWord}
+              onReviewWord={handleReviewWord}
+              onDeleteWord={(id) => setSavedWords((prev) => prev.filter((w) => w.id !== id))}
+            />
+          </div>
         )}
       </main>
 
-      {/* Clean Website Footer */}
+      {/* Deep Midnight Navy Footer Bar matching reference bottom strip */}
       {route !== 'watch' && (
-        <footer className="border-t border-white/[0.08] bg-[#07090f]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#9da6b8]">
-            <div className="flex items-center gap-3">
-              <span className="font-display text-base text-[#f3f0ea] tracking-wide">
-                DİZİYLE <span className="text-[#d4a259]">TÜRKÇE</span>
+        <footer className="border-t border-white/[0.12] bg-[#071330]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#d6e0f0]">
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-5 gap-y-2">
+              <span className="font-medium text-[#f3f0ea]">
+                <span className="text-[#e6bd6b] mr-1.5">
+                  {uiLang === 'uz' ? 'Loyiha muallifi:' : 'Proje sahibi:'}
+                </span>
+                Dilnoza Sabirova
               </span>
-              <span className="text-white/20">·</span>
-              <span>İzle. Dinle. Anla. Öğren!</span>
-            </div>
-            <div className="flex items-center gap-5">
+              <span className="text-white/25 hidden sm:inline">·</span>
               <button
                 onClick={() => {
                   setRoute('home');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="hover:text-[#f3f0ea] transition-colors cursor-pointer"
+                className="hover:text-[#f5d88f] transition-colors cursor-pointer"
               >
                 {uiLang === 'uz' ? 'Bosh sahifa' : 'Ana sayfa'}
               </button>
               <button
-                onClick={() => {
-                  setRoute('home');
-                  setTimeout(scrollToLevels, 50);
-                }}
-                className="hover:text-[#f3f0ea] transition-colors cursor-pointer"
+                onClick={() => openLevelsPage()}
+                className="hover:text-[#f5d88f] transition-colors cursor-pointer"
               >
                 {uiLang === 'uz' ? 'Darajalar' : 'Seviyeler'}
               </button>
@@ -631,17 +966,35 @@ function AppContent() {
                   setRoute('vocabulary');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="hover:text-[#f3f0ea] transition-colors cursor-pointer"
+                className="hover:text-[#f5d88f] transition-colors cursor-pointer"
               >
                 {uiLang === 'uz' ? 'Lug‘at' : 'Sözlük'}
               </button>
+              <a
+                href={TELEGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#f5d88f] transition-colors"
+              >
+                Telegram
+              </a>
             </div>
+
+            <a
+              href={OTHER_PROJECTS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-sheen inline-flex items-center gap-2.5 px-4 py-2 border border-white/75 hover:border-[#e6bd6b] text-xs font-medium text-[#f3f0ea] transition-colors whitespace-nowrap"
+            >
+              <span>{uiLang === 'uz' ? 'Barcha loyihalarni ko‘rish' : 'Tüm projeleri gör'}</span>
+              <ArrowUpRight className="w-3.5 h-3.5 text-[#e6bd6b]" />
+            </a>
           </div>
         </footer>
       )}
 
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 rounded-xl bg-[#141a29] border border-[#d4a259]/50 px-4 py-3 text-sm text-[#f3f0ea] shadow-2xl">
+        <div className="animate-card-reveal fixed bottom-5 right-5 z-50 rounded-md bg-[#0b1630] border border-[#e6bd6b]/55 px-4 py-3 text-sm text-[#f3f0ea] shadow-2xl">
           {toast}
         </div>
       )}
