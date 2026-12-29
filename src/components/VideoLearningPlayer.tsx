@@ -374,13 +374,13 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
   const dictSeg = scene.subtitles[dictIdx] || null;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
       {/* Top breadcrumb */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
         {onBack ? (
           <button
             onClick={onBack}
-            className="inline-flex items-center gap-2 text-sm text-[#9da6b8] hover:text-[#f3f0ea] transition-colors cursor-pointer"
+            className="min-h-[40px] inline-flex items-center gap-2 text-sm text-[#9da6b8] hover:text-[#f3f0ea] transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             {uiLang === 'uz' ? 'Darajalar' : 'Seviyeler'}
@@ -388,19 +388,19 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
         ) : (
           <span className="text-sm font-medium text-[#f3f0ea]">{content.title}</span>
         )}
-        <div className="flex flex-wrap items-center gap-3 text-xs text-[#9da6b8]">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-[#9da6b8]">
           <span className="font-mono font-semibold text-[#d4a259]">{scene.level}</span>
           <span>·</span>
           <span className="tabular-nums">{formatTime(duration)}</span>
-          <span>·</span>
-          <span className="tabular-nums">
+          <span className="hidden sm:inline">·</span>
+          <span className="hidden sm:inline tabular-nums">
             {checkpointSchedule.length} {uiLang === 'uz' ? 'pauzali test' : 'duraklamalı test'}
           </span>
           {onToggleCompleted && (
             <button
               type="button"
               onClick={onToggleCompleted}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-medium transition-colors cursor-pointer ${
+              className={`min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                 isCompleted
                   ? 'bg-emerald-500/15 border-emerald-500/45 text-emerald-300 hover:bg-emerald-500/25'
                   : 'bg-white/[0.04] border-white/15 text-[#c8cfdc] hover:text-[#f3f0ea] hover:border-emerald-500/40'
@@ -472,15 +472,15 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
                   onEnded={handleMediaEnded}
                   className={`w-full aspect-video object-contain bg-black cursor-pointer transition-opacity duration-200 ${
                     activeCheckpoint || videoEnded
-                      ? 'opacity-20 blur-[3px] min-h-[420px]'
-                      : 'max-h-[64vh]'
+                      ? 'hidden sm:block sm:opacity-20 sm:blur-[3px] sm:min-h-[440px]'
+                      : 'max-h-[62vh] sm:max-h-[66vh]'
                   }`}
                 />
               )}
 
               {/* In-place Auto-Pause Interactive Test Overlay */}
               {activeCheckpoint && (
-                <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#090b12]/82 backdrop-blur-md p-3 sm:p-5 overflow-y-auto">
+                <div className="relative sm:absolute sm:inset-0 z-20 flex items-center justify-center bg-[#090b12]/90 sm:bg-[#090b12]/82 backdrop-blur-md p-2.5 sm:p-5 overflow-y-auto">
                   <div className="animate-modal-pop w-full max-w-2xl my-auto">
                     <InteractiveCheckpointCard
                       key={activeCheckpoint.question.id}
@@ -504,8 +504,8 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
 
               {/* Video Finished Overlay */}
               {videoEnded && !activeCheckpoint && (
-                <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#090b12]/85 backdrop-blur-md p-6">
-                  <div className="animate-modal-pop max-w-md w-full rounded-2xl bg-[#111726]/95 border border-[#d4a259]/40 p-6 sm:p-8 text-center space-y-5 shadow-2xl">
+                <div className="relative sm:absolute sm:inset-0 z-20 flex items-center justify-center bg-[#090b12]/92 sm:bg-[#090b12]/85 backdrop-blur-md p-4 sm:p-6">
+                  <div className="animate-modal-pop max-w-md w-full rounded-2xl bg-[#111726]/95 border border-[#d4a259]/40 p-5 sm:p-8 text-center space-y-5 shadow-2xl">
                     <div className="animate-ring-glow w-14 h-14 rounded-full bg-[#d4a259]/15 border border-[#d4a259]/40 flex items-center justify-center mx-auto">
                       <Award className="w-7 h-7 text-[#d4a259]" />
                     </div>
@@ -589,10 +589,10 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
 
               {/* Subtitle overlay */}
               {subMode !== 'off' && activeSegment && !activeCheckpoint && !videoEnded && (
-                <div className="absolute bottom-4 inset-x-3 sm:inset-x-8 flex justify-center pointer-events-none">
+                <div className="absolute bottom-2 sm:bottom-4 inset-x-2 sm:inset-x-8 flex justify-center pointer-events-none">
                   <div
                     key={activeSegment.id}
-                    className="animate-subtitle-in max-w-2xl rounded-lg bg-[#090b12]/85 backdrop-blur-md border border-white/10 px-4 py-2.5 text-center space-y-1 pointer-events-auto"
+                    className="animate-subtitle-in max-w-2xl rounded-lg bg-[#090b12]/86 backdrop-blur-md border border-white/10 px-3 py-1.5 sm:px-4 sm:py-2.5 text-center space-y-0.5 sm:space-y-1 pointer-events-auto"
                   >
                     {(subMode === 'both' || subMode === 'tr') && (
                       <p className={`${subFontClass} font-semibold text-[#f3f0ea] leading-snug`}>
@@ -663,10 +663,10 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 sm:gap-2">
                   <button
                     onClick={togglePlay}
-                    className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-[#f3f0ea] cursor-pointer"
+                    className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-2 rounded-lg bg-white/10 hover:bg-white/20 text-[#f3f0ea] cursor-pointer"
                     aria-label={isPlaying ? 'Pauza' : 'O‘ynatish'}
                   >
                     {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
@@ -674,25 +674,25 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
                   <button
                     onClick={() => activeSegment && seekTo(activeSegment.start)}
                     title={uiLang === 'uz' ? 'Joriy gapni qaytarish (R)' : 'Cümleyi tekrarla (R)'}
-                    className="p-2 rounded-lg hover:bg-white/10 text-[#9da6b8] hover:text-[#f3f0ea] cursor-pointer"
+                    className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-2 rounded-lg hover:bg-white/10 text-[#9da6b8] hover:text-[#f3f0ea] cursor-pointer"
                   >
                     <RotateCcw className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => setMuted((m) => !m)}
-                    className="p-2 rounded-lg hover:bg-white/10 text-[#9da6b8] hover:text-[#f3f0ea] cursor-pointer"
+                    className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-2 rounded-lg hover:bg-white/10 text-[#9da6b8] hover:text-[#f3f0ea] cursor-pointer"
                   >
                     {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
                   </button>
-                  <span className="font-mono tabular-nums text-[#c8cfdc]">
+                  <span className="font-mono tabular-nums text-[11px] sm:text-xs text-[#c8cfdc]">
                     {formatTime(currentTime)} / {formatTime(duration)}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     onClick={() => setAutoPause((v) => !v)}
-                    className={`px-2.5 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                    className={`min-h-[38px] sm:min-h-0 px-2.5 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors cursor-pointer ${
                       autoPause
                         ? 'bg-[#d4a259]/20 text-[#d4a259] border border-[#d4a259]/40'
                         : 'bg-white/5 text-[#9da6b8] border border-white/10'
@@ -705,7 +705,7 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
                     value={subMode}
                     onChange={(e) => setSubMode(e.target.value as SubtitleMode)}
                     aria-label="Subtitr rejimi"
-                    className="px-2 py-1.5 rounded-md bg-white/10 text-[#f3f0ea] border border-white/10 outline-none cursor-pointer"
+                    className="min-h-[38px] sm:min-h-0 px-2 py-1.5 rounded-md bg-white/10 text-[#f3f0ea] border border-white/10 outline-none cursor-pointer"
                   >
                     <option value="both" className="bg-[#0e1320]">TR + UZ</option>
                     <option value="tr" className="bg-[#0e1320]">TR</option>
@@ -721,7 +721,7 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
                       if (mediaRef.current) mediaRef.current.playbackRate = r;
                     }}
                     aria-label="Tezlik"
-                    className="px-2 py-1.5 rounded-md bg-white/10 text-[#f3f0ea] border border-white/10 outline-none font-mono cursor-pointer"
+                    className="min-h-[38px] sm:min-h-0 px-2 py-1.5 rounded-md bg-white/10 text-[#f3f0ea] border border-white/10 outline-none font-mono cursor-pointer"
                   >
                     <option value={0.75} className="bg-[#0e1320]">0.75x</option>
                     <option value={1} className="bg-[#0e1320]">1x</option>
@@ -730,7 +730,7 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
 
                   <button
                     onClick={() => setShowSettings((v) => !v)}
-                    className="p-2 rounded-lg hover:bg-white/10 text-[#9da6b8] hover:text-[#f3f0ea] cursor-pointer"
+                    className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-2 rounded-lg hover:bg-white/10 text-[#9da6b8] hover:text-[#f3f0ea] cursor-pointer"
                     title={uiLang === 'uz' ? 'Subtitr sozlamalari' : 'Altyazı ayarları'}
                   >
                     <SlidersHorizontal className="w-4 h-4" />
@@ -853,7 +853,7 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
         </div>
 
         {/* Right Side Learning Panel */}
-        <aside className="lg:col-span-4 rounded-xl bg-[#111726] border border-white/10 overflow-hidden flex flex-col max-h-[78vh]">
+        <aside className="lg:col-span-4 rounded-xl bg-[#111726] border border-white/10 overflow-hidden flex flex-col lg:max-h-[78vh]">
           <div className="grid grid-cols-3 border-b border-white/10 text-xs font-medium">
             {[
               { key: 'subtitles' as SideTab, icon: Subtitles, uz: 'Subtitr', tr: 'Altyazı' },
@@ -866,7 +866,7 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
                 <button
                   key={t.key}
                   onClick={() => setSideTab(t.key)}
-                  className={`flex items-center justify-center gap-1.5 py-3 border-b-2 transition-colors cursor-pointer ${
+                  className={`min-h-[44px] flex items-center justify-center gap-1.5 py-3 border-b-2 transition-colors cursor-pointer ${
                     active
                       ? 'border-[#d4a259] text-[#f3f0ea] bg-white/[0.04]'
                       : 'border-transparent text-[#9da6b8] hover:text-[#f3f0ea]'
@@ -1010,7 +1010,7 @@ export const VideoLearningPlayer: React.FC<VideoLearningPlayerProps> = ({
                       ? 'Eshitgan turkcha gapingizni shu yerga yozing...'
                       : 'Duyduğunuz Türkçe cümleyi yazın...'
                   }
-                  className="w-full rounded-lg bg-[#090b12] border border-white/15 focus:border-[#d4a259] outline-none p-3 text-sm text-[#f3f0ea]"
+                  className="w-full rounded-lg bg-[#090b12] border border-white/15 focus:border-[#d4a259] outline-none p-3 text-base sm:text-sm text-[#f3f0ea]"
                 />
 
                 <TurkishCharsBar

@@ -32,7 +32,7 @@ export const TurkishCharsBar: React.FC<TurkishCharsBarProps> = ({
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => setUppercase((u) => !u)}
           title={uiLang === 'uz' ? 'Katta / kichik harflar' : 'Büyük / küçük harfler'}
-          className={`px-2 py-1.5 rounded border text-xs font-mono font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-default ${
+          className={`min-w-[38px] h-10 sm:min-w-[32px] sm:h-8 px-2 rounded border text-sm sm:text-xs font-mono font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-default ${
             uppercase
               ? 'bg-[#e6bd6b] border-[#e6bd6b] text-[#03060f]'
               : 'bg-[#0b1630] border-white/15 text-[#c9d6eb] hover:border-[#e6bd6b]/60 hover:text-[#f3f0ea]'
@@ -49,7 +49,7 @@ export const TurkishCharsBar: React.FC<TurkishCharsBarProps> = ({
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => onInsert(ch)}
             style={{ animationDelay: `${idx * 22}ms` }}
-            className="animate-key-pop min-w-[30px] h-8 px-1.5 rounded bg-[#112042] hover:bg-[#1a3369] hover:-translate-y-0.5 border border-white/15 hover:border-[#e6bd6b]/70 text-sm font-medium text-[#f3f0ea] transition-all duration-150 active:scale-90 cursor-pointer disabled:opacity-40 disabled:cursor-default"
+            className="animate-key-pop min-w-[36px] h-10 sm:min-w-[32px] sm:h-8 px-1.5 rounded bg-[#112042] hover:bg-[#1a3369] hover:-translate-y-0.5 border border-white/15 hover:border-[#e6bd6b]/70 text-base sm:text-sm font-medium text-[#f3f0ea] transition-all duration-150 active:scale-90 cursor-pointer disabled:opacity-40 disabled:cursor-default"
           >
             {ch}
           </button>

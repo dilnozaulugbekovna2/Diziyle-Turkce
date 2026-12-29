@@ -336,15 +336,16 @@ function AppContent() {
     );
   };
 
-  // Fanned card tilt angles matching the theatrical character deck
+  // Fanned card tilt angles matching the theatrical character deck (8 series)
   const fanStyles = [
-    { rotate: -9, tx: 0, ty: 26, scale: 0.88, z: 10 },
-    { rotate: -5, tx: 0, ty: 16, scale: 0.92, z: 20 },
-    { rotate: -2, tx: 0, ty: 8, scale: 0.96, z: 30 },
-    { rotate: 1, tx: 0, ty: 2, scale: 1.0, z: 40 },
-    { rotate: 4, tx: 0, ty: 10, scale: 0.95, z: 35 },
-    { rotate: 7, tx: 0, ty: 18, scale: 0.9, z: 25 },
-    { rotate: 10, tx: 0, ty: 28, scale: 0.86, z: 15 },
+    { rotate: -10, tx: 0, ty: 28, scale: 0.85, z: 10 },
+    { rotate: -7, tx: 0, ty: 18, scale: 0.89, z: 18 },
+    { rotate: -4, tx: 0, ty: 10, scale: 0.94, z: 26 },
+    { rotate: -1, tx: 0, ty: 4, scale: 0.98, z: 36 },
+    { rotate: 2, tx: 0, ty: 2, scale: 1.0, z: 40 },
+    { rotate: 5, tx: 0, ty: 10, scale: 0.95, z: 32 },
+    { rotate: 8, tx: 0, ty: 19, scale: 0.9, z: 22 },
+    { rotate: 11, tx: 0, ty: 29, scale: 0.85, z: 14 },
   ];
 
   return (
@@ -367,7 +368,7 @@ function AppContent() {
         {route === 'home' && (
           <div key="home" className="animate-page-enter">
             {/* 1. THEATRICAL SPOTLIGHT HERO */}
-            <section className="relative min-h-[78vh] flex items-center justify-center overflow-hidden bg-[#02040a]">
+            <section className="relative min-h-[68svh] sm:min-h-[78svh] flex items-center justify-center overflow-hidden bg-[#02040a]">
               {/* Slow Ken Burns cinema background */}
               <img
                 src={HERO_IMAGE}
@@ -417,14 +418,14 @@ function AppContent() {
               </div>
 
               {/* Centered theatrical title lockup */}
-              <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-24 sm:py-28 text-center space-y-6">
-                <p className="animate-hero-up-1 text-xs sm:text-sm font-mono tracking-[0.34em] uppercase text-[#c9d6eb]">
+              <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-24 lg:py-28 text-center space-y-5 sm:space-y-6">
+                <p className="animate-hero-up-1 text-[11px] sm:text-sm font-mono tracking-[0.24em] sm:tracking-[0.34em] uppercase text-[#c9d6eb]">
                   {uiLang === 'uz'
                     ? 'İzle · Dinle · Anla · Öğren'
                     : 'İzle · Dinle · Anla · Öğren'}
                 </p>
 
-                <h1 className="animate-hero-up-2 font-display text-4xl sm:text-6xl lg:text-[4.45rem] font-bold tracking-tight leading-[1.06] [text-wrap:balance] drop-shadow-[0_12px_36px_rgba(0,0,0,0.85)]">
+                <h1 className="animate-hero-up-2 font-display text-[2rem] sm:text-5xl lg:text-[4.45rem] font-bold tracking-tight leading-[1.08] sm:leading-[1.06] [text-wrap:balance] drop-shadow-[0_12px_36px_rgba(0,0,0,0.85)]">
                   {uiLang === 'uz' ? (
                     <>
                       <span className="animate-gold-text">
@@ -455,10 +456,10 @@ function AppContent() {
                 </p>
 
                 {/* Strictly ONE main hero button with theatrical sheen sweep */}
-                <div className="animate-hero-up-4 pt-3 flex justify-center">
+                <div className="animate-hero-up-4 pt-2 sm:pt-3 flex justify-center">
                   <button
                     onClick={() => openLevelsPage()}
-                    className="btn-sheen inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-[#9b1d3a] hover:bg-[#be2549] text-sm sm:text-base font-semibold text-[#f3f0ea] shadow-[0_14px_40px_-8px_rgba(155,29,58,0.75)] ring-1 ring-white/20 transition-all duration-200 hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
+                    className="btn-sheen min-h-[46px] inline-flex items-center justify-center gap-2.5 px-7 sm:px-8 py-3.5 rounded-full bg-[#9b1d3a] hover:bg-[#be2549] text-sm sm:text-base font-semibold text-[#f3f0ea] shadow-[0_14px_40px_-8px_rgba(155,29,58,0.75)] ring-1 ring-white/20 transition-all duration-200 hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
                   >
                     {uiLang === 'uz' ? 'Seriallarni kashf etish' : 'Dizileri keşfet'}
                     <ArrowRight className="w-4 h-4" />
@@ -468,7 +469,7 @@ function AppContent() {
             </section>
 
             {/* 2. ATMOSPHERIC SYNOPSIS BAND (matching reference SINOPSIS) */}
-            <section className="relative overflow-hidden py-24 sm:py-32 bg-[#02040a]">
+            <section className="relative overflow-hidden py-16 sm:py-24 lg:py-32 bg-[#02040a]">
               <img
                 src={ATMOSPHERE_PHOTO}
                 alt="Istanbul oqshomi"
@@ -478,8 +479,8 @@ function AppContent() {
               <div className="absolute inset-0 bg-gradient-to-b from-[#02040a] via-[#061129]/60 to-[#02040a]" />
               <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(3,6,15,0.45)_0%,rgba(2,4,10,0.92)_100%)]" />
 
-              <Reveal className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 text-center space-y-6">
-                <h2 className="font-display text-3xl sm:text-5xl font-semibold tracking-[0.26em] text-[#f3f0ea] uppercase">
+              <Reveal className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 text-center space-y-5 sm:space-y-6">
+                <h2 className="font-display text-3xl sm:text-5xl font-semibold tracking-[0.18em] sm:tracking-[0.26em] text-[#f3f0ea] uppercase">
                   HİKÂYE
                 </h2>
                 <div className="animate-line-expand w-24 h-[1px] mx-auto bg-gradient-to-r from-transparent via-[#e6bd6b] to-transparent" />
@@ -500,25 +501,25 @@ function AppContent() {
             </section>
 
             {/* 3. POPULAR CLIPS CAROUSEL (matching reference POPULAR CLIP) */}
-            <section className="relative overflow-hidden py-20 sm:py-28 bg-[#02040a]">
+            <section className="relative overflow-hidden py-14 sm:py-24 lg:py-28 bg-[#02040a]">
               {/* Backlit stage image & royal-blue halo behind spotlight play button */}
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] flex items-center justify-center overflow-hidden">
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-[360px] sm:h-[420px] flex items-center justify-center overflow-hidden">
                 <img
                   key={spotlightClip.id}
                   src={spotlightClip.posterUrl || spotlightClipContent.posterUrl}
                   alt=""
                   aria-hidden="true"
                   referrerPolicy="no-referrer"
-                  className="animate-spotlight-swap h-[390px] w-auto object-cover opacity-50 [mask-image:radial-gradient(ellipse_at_center,black_22%,transparent_72%)]"
+                  className="animate-spotlight-swap h-[320px] sm:h-[390px] w-auto object-cover opacity-50 [mask-image:radial-gradient(ellipse_at_center,black_22%,transparent_72%)]"
                 />
-                <div className="absolute w-[520px] h-[340px] rounded-full bg-[radial-gradient(circle,rgba(37,86,184,0.48)_0%,transparent_70%)] blur-3xl animate-stage-pulse" />
+                <div className="absolute w-[340px] sm:w-[520px] h-[260px] sm:h-[340px] rounded-full bg-[radial-gradient(circle,rgba(37,86,184,0.48)_0%,transparent_70%)] blur-3xl animate-stage-pulse" />
               </div>
 
-              <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
+              <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 space-y-10 sm:space-y-12">
                 {/* Centered POPULAR CLIP Banner + Pulsing Spotlight Play Button */}
-                <Reveal className="flex flex-col items-center text-center gap-6 pt-8">
-                  <div className="px-7 py-2.5 bg-white/15 backdrop-blur-md border border-white/25 rounded-sm shadow-[0_12px_35px_rgba(0,0,0,0.65)]">
-                    <h2 className="font-mono text-sm sm:text-base font-semibold tracking-[0.28em] text-[#f3f0ea] uppercase">
+                <Reveal className="flex flex-col items-center text-center gap-5 sm:gap-6 pt-4 sm:pt-8">
+                  <div className="px-5 sm:px-7 py-2 sm:py-2.5 bg-white/15 backdrop-blur-md border border-white/25 rounded-sm shadow-[0_12px_35px_rgba(0,0,0,0.65)]">
+                    <h2 className="font-mono text-xs sm:text-base font-semibold tracking-[0.22em] sm:tracking-[0.28em] text-[#f3f0ea] uppercase">
                       {uiLang === 'uz' ? 'MASHHUR LAVHALAR' : 'POPÜLER SAHNELER'}
                     </h2>
                   </div>
@@ -536,93 +537,118 @@ function AppContent() {
                     </span>
                   </button>
 
-                  <p className="text-xs sm:text-sm text-[#c9d6eb] font-medium">
+                  <p className="text-xs sm:text-sm text-[#c9d6eb] font-medium px-2">
                     — {spotlightClip.title} ({spotlightClipContent.title}) —
                   </p>
                 </Reveal>
 
-                {/* 3-Card Interactive Carousel with Left / Right Arrows */}
-                <Reveal delayMs={120} className="relative flex items-center gap-2 sm:gap-5">
-                  <button
-                    onClick={handlePrevClips}
-                    aria-label={uiLang === 'uz' ? 'Oldingi' : 'Önceki'}
-                    className="shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-[#c9d6eb] hover:text-[#f5d88f] hover:bg-white/[0.08] transition-all duration-200 hover:-translate-x-0.5 cursor-pointer"
-                  >
-                    <ChevronLeft className="w-7 h-7 sm:w-8 sm:h-8 stroke-[1.75]" />
-                  </button>
+                {/* 3-Card Interactive Carousel (side arrows on sm+, bottom arrows on phone) */}
+                <Reveal delayMs={120} className="relative space-y-5 sm:space-y-0">
+                  <div className="flex items-center gap-3 sm:gap-5">
+                    <button
+                      onClick={handlePrevClips}
+                      aria-label={uiLang === 'uz' ? 'Oldingi' : 'Önceki'}
+                      className="hidden sm:flex shrink-0 w-11 h-11 md:w-12 md:h-12 rounded-full items-center justify-center text-[#c9d6eb] hover:text-[#f5d88f] hover:bg-white/[0.08] transition-all duration-200 hover:-translate-x-0.5 cursor-pointer"
+                    >
+                      <ChevronLeft className="w-7 h-7 sm:w-8 sm:h-8 stroke-[1.75]" />
+                    </button>
 
-                  <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-5">
-                    {visibleClips.map((scene, idx) => {
-                      const content =
-                        INITIAL_CATALOG.find((c) => c.id === scene.contentId) || INITIAL_CATALOG[0];
-                      const done = isSceneCompleted(scene, progressMap[scene.id]);
-                      return (
-                        <article
-                          key={`${scene.id}_${clipOffset}`}
-                          onClick={() => openScene(scene.id)}
-                          style={{ animationDelay: `${idx * 75}ms` }}
-                          className="animate-card-reveal group cursor-pointer flex flex-col items-center text-center space-y-3"
-                        >
-                          <div className="cinema-card-glow relative w-full aspect-[16/10] rounded-sm overflow-hidden bg-[#0a1428] border border-white/25 transition-all duration-300 group-hover:-translate-y-1.5">
-                            <img
-                              src={scene.posterUrl || content.posterUrl}
-                              alt={scene.title}
-                              referrerPolicy="no-referrer"
-                              className="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-500"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-[#02040a]/85 via-black/15 to-transparent" />
-                            <div className="absolute inset-0 flex items-center justify-center">
-                              <span className="w-11 h-11 rounded-full bg-white/20 backdrop-blur-sm border border-white/80 flex items-center justify-center text-white group-hover:bg-[#9b1d3a] group-hover:border-[#f5d88f] group-hover:scale-110 transition-all duration-250 shadow-lg">
-                                <Play className="w-4 h-4 fill-current ml-0.5" />
+                    <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                      {visibleClips.map((scene, idx) => {
+                        const content =
+                          INITIAL_CATALOG.find((c) => c.id === scene.contentId) || INITIAL_CATALOG[0];
+                        const done = isSceneCompleted(scene, progressMap[scene.id]);
+                        return (
+                          <article
+                            key={`${scene.id}_${clipOffset}`}
+                            onClick={() => openScene(scene.id)}
+                            style={{ animationDelay: `${idx * 75}ms` }}
+                            className={`animate-card-reveal group cursor-pointer flex-col items-center text-center space-y-3 ${
+                              idx === 2 ? 'hidden lg:flex' : 'flex'
+                            }`}
+                          >
+                            <div className="cinema-card-glow relative w-full aspect-[16/10] rounded-sm overflow-hidden bg-[#0a1428] border border-white/25 transition-all duration-300 group-hover:-translate-y-1.5">
+                              <img
+                                src={scene.posterUrl || content.posterUrl}
+                                alt={scene.title}
+                                referrerPolicy="no-referrer"
+                                className="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-500"
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-[#02040a]/85 via-black/15 to-transparent" />
+                              <div className="absolute inset-0 flex items-center justify-center">
+                                <span className="w-11 h-11 rounded-full bg-white/20 backdrop-blur-sm border border-white/80 flex items-center justify-center text-white group-hover:bg-[#9b1d3a] group-hover:border-[#f5d88f] group-hover:scale-110 transition-all duration-250 shadow-lg">
+                                  <Play className="w-4 h-4 fill-current ml-0.5" />
+                                </span>
+                              </div>
+                              {done && (
+                                <span className="absolute top-2 left-2 px-2 py-0.5 rounded-sm bg-emerald-600/95 text-[10px] font-mono font-semibold text-white inline-flex items-center gap-1">
+                                  <CheckCircle2 className="w-3 h-3" />
+                                  {uiLang === 'uz' ? 'Bajarildi' : 'Tamamlandı'}
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="space-y-0.5 px-1">
+                              <h3 className="text-sm sm:text-base font-semibold text-[#f3f0ea] group-hover:text-[#f5d88f] transition-colors line-clamp-1">
+                                -{scene.title}-
+                              </h3>
+                              <p className="text-xs text-[#9eb0cc]">{content.title}</p>
+                            </div>
+
+                            <div className="w-3/4 h-[1px] bg-white/25" />
+
+                            <div className="flex items-center gap-2 text-[11px] font-mono text-[#c9d6eb] tabular-nums">
+                              <span className="text-[#e6bd6b] font-semibold">{scene.level}</span>
+                              <span aria-hidden="true">·</span>
+                              <span className="inline-flex items-center gap-1">
+                                <Clock className="w-3 h-3 opacity-80" />
+                                {formatTime(scene.durationSeconds)}
+                              </span>
+                              <span aria-hidden="true">·</span>
+                              <span>
+                                {scene.exercises.length} {uiLang === 'uz' ? 'test' : 'test'}
                               </span>
                             </div>
-                            {done && (
-                              <span className="absolute top-2 left-2 px-2 py-0.5 rounded-sm bg-emerald-600/95 text-[10px] font-mono font-semibold text-white inline-flex items-center gap-1">
-                                <CheckCircle2 className="w-3 h-3" />
-                                {uiLang === 'uz' ? 'Bajarildi' : 'Tamamlandı'}
-                              </span>
-                            )}
-                          </div>
+                          </article>
+                        );
+                      })}
+                    </div>
 
-                          <div className="space-y-0.5 px-1">
-                            <h3 className="text-sm sm:text-base font-semibold text-[#f3f0ea] group-hover:text-[#f5d88f] transition-colors line-clamp-1">
-                              -{scene.title}-
-                            </h3>
-                            <p className="text-xs text-[#9eb0cc]">{content.title}</p>
-                          </div>
-
-                          <div className="w-3/4 h-[1px] bg-white/25" />
-
-                          <div className="flex items-center gap-2 text-[11px] font-mono text-[#c9d6eb] tabular-nums">
-                            <span className="text-[#e6bd6b] font-semibold">{scene.level}</span>
-                            <span aria-hidden="true">·</span>
-                            <span className="inline-flex items-center gap-1">
-                              <Clock className="w-3 h-3 opacity-80" />
-                              {formatTime(scene.durationSeconds)}
-                            </span>
-                            <span aria-hidden="true">·</span>
-                            <span>
-                              {scene.exercises.length} {uiLang === 'uz' ? 'test' : 'test'}
-                            </span>
-                          </div>
-                        </article>
-                      );
-                    })}
+                    <button
+                      onClick={handleNextClips}
+                      aria-label={uiLang === 'uz' ? 'Keyingi' : 'Sonraki'}
+                      className="hidden sm:flex shrink-0 w-11 h-11 md:w-12 md:h-12 rounded-full items-center justify-center text-[#c9d6eb] hover:text-[#f5d88f] hover:bg-white/[0.08] transition-all duration-200 hover:translate-x-0.5 cursor-pointer"
+                    >
+                      <ChevronRight className="w-7 h-7 sm:w-8 sm:h-8 stroke-[1.75]" />
+                    </button>
                   </div>
 
-                  <button
-                    onClick={handleNextClips}
-                    aria-label={uiLang === 'uz' ? 'Keyingi' : 'Sonraki'}
-                    className="shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-[#c9d6eb] hover:text-[#f5d88f] hover:bg-white/[0.08] transition-all duration-200 hover:translate-x-0.5 cursor-pointer"
-                  >
-                    <ChevronRight className="w-7 h-7 sm:w-8 sm:h-8 stroke-[1.75]" />
-                  </button>
+                  {/* Mobile prev/next controls centered below cards */}
+                  <div className="flex sm:hidden items-center justify-center gap-4 pt-1">
+                    <button
+                      onClick={handlePrevClips}
+                      aria-label={uiLang === 'uz' ? 'Oldingi' : 'Önceki'}
+                      className="w-11 h-11 rounded-full bg-white/[0.06] border border-white/15 flex items-center justify-center text-[#f3f0ea] active:scale-95 transition-transform cursor-pointer"
+                    >
+                      <ChevronLeft className="w-5 h-5" />
+                    </button>
+                    <span className="text-xs font-mono text-[#9eb0cc] tabular-nums">
+                      {(clipOffset % popularClips.length) + 1} / {popularClips.length}
+                    </span>
+                    <button
+                      onClick={handleNextClips}
+                      aria-label={uiLang === 'uz' ? 'Keyingi' : 'Sonraki'}
+                      className="w-11 h-11 rounded-full bg-white/[0.06] border border-white/15 flex items-center justify-center text-[#f3f0ea] active:scale-95 transition-transform cursor-pointer"
+                    >
+                      <ChevronRight className="w-5 h-5" />
+                    </button>
+                  </div>
                 </Reveal>
               </div>
             </section>
 
             {/* 4. FANNED SERIES SHOWCASE DECK (matching reference CHARACTERS section) */}
-            <section className="relative overflow-hidden py-24 sm:py-32 bg-[#040a18] border-y border-white/[0.08]">
+            <section className="relative overflow-hidden py-16 sm:py-24 lg:py-32 bg-[#040a18] border-y border-white/[0.08]">
               {/* Blurred dynamic backdrop from active selected series */}
               <img
                 key={`bg-${activeSeries.id}`}
@@ -634,17 +660,47 @@ function AppContent() {
               />
               <div className="absolute inset-0 bg-gradient-to-r from-[#040a18]/92 via-[#040a18]/78 to-[#071330]/92" />
 
-              <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-                {/* Left: Outlined Label + Fanned Interactive Poster Deck */}
-                <Reveal className="lg:col-span-7 space-y-10">
+              <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-10 lg:gap-10 items-center">
+                {/* Left: Outlined Label + Mobile Snap Strip / Desktop Fanned Deck */}
+                <Reveal className="lg:col-span-7 space-y-6 sm:space-y-10 min-w-0">
                   <div className="inline-block px-5 py-2 border border-white/65 bg-[#040a18]/60 backdrop-blur-sm">
                     <h2 className="font-mono text-sm sm:text-base font-semibold tracking-[0.26em] text-[#f3f0ea] uppercase">
                       {uiLang === 'uz' ? 'SERIALLAR' : 'DİZİLER'}
                     </h2>
                   </div>
 
-                  {/* Fanned overlapping cards */}
-                  <div className="flex items-end justify-start sm:justify-center py-6 px-2 overflow-x-auto no-scrollbar">
+                  {/* Mobile: crisp horizontal snap-scrolling poster strip */}
+                  <div className="flex sm:hidden items-center gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory py-2 -mx-4 px-4">
+                    {INITIAL_CATALOG.map((item, idx) => {
+                      const isActive = idx === featuredSeriesIdx;
+                      return (
+                        <button
+                          key={`m-${item.id}`}
+                          onClick={() => setFeaturedSeriesIdx(idx)}
+                          aria-label={item.title}
+                          className={`relative shrink-0 snap-center w-24 aspect-[3/4] rounded-md overflow-hidden border transition-all duration-200 cursor-pointer ${
+                            isActive
+                              ? 'border-[#e6bd6b] scale-105 shadow-[0_14px_30px_rgba(0,0,0,0.9),0_0_20px_rgba(230,189,107,0.4)]'
+                              : 'border-white/20 opacity-75'
+                          }`}
+                        >
+                          <img
+                            src={item.posterUrl}
+                            alt={item.title}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover object-top"
+                          />
+                          <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/90 to-transparent" />
+                          <span className="absolute bottom-1.5 inset-x-1 text-[10px] font-medium text-[#f3f0ea] truncate text-center">
+                            {item.title}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Tablet / Desktop: iconic fanned overlapping deck */}
+                  <div className="hidden sm:flex items-end justify-center pt-8 pb-10 px-6 overflow-x-auto no-scrollbar">
                     {INITIAL_CATALOG.map((item, idx) => {
                       const isActive = idx === featuredSeriesIdx;
                       const style = fanStyles[idx % fanStyles.length];
@@ -659,9 +715,9 @@ function AppContent() {
                               ? 'rotate(0deg) translate3d(0, -18px, 0) scale(1.08)'
                               : `rotate(${style.rotate}deg) translate3d(0, ${style.ty}px, 0) scale(${style.scale})`,
                             zIndex: isActive ? 60 : style.z,
-                            marginLeft: idx === 0 ? 0 : '-1.4rem',
+                            marginLeft: idx === 0 ? 0 : '-1.6rem',
                           }}
-                          className={`relative shrink-0 w-24 sm:w-28 md:w-32 aspect-[3/4] rounded-md overflow-hidden border transition-all duration-300 ease-out cursor-pointer focus:outline-none ${
+                          className={`relative shrink-0 w-24 md:w-28 lg:w-30 aspect-[3/4] rounded-md overflow-hidden border transition-all duration-300 ease-out cursor-pointer focus:outline-none ${
                             isActive
                               ? 'border-[#e6bd6b] shadow-[0_24px_48px_-10px_rgba(0,0,0,0.95),0_0_32px_rgba(230,189,107,0.45)]'
                               : 'border-white/25 opacity-75 hover:opacity-100 shadow-[0_14px_30px_rgba(0,0,0,0.75)]'
@@ -684,8 +740,8 @@ function AppContent() {
 
                   <p className="text-xs sm:text-sm text-[#9eb0cc]">
                     {uiLang === 'uz'
-                      ? 'Serial ustiga bosing yoki kursingizni olib boring — o‘ng tomonda batafsil ma’lumot ochiladi.'
-                      : 'Bir diziye tıklayın veya üzerine gelin — sağ tarafta detayları görünür.'}
+                      ? 'Serial ustiga bosing yoki kursingizni olib boring — batafsil ma’lumot ochiladi.'
+                      : 'Bir diziye tıklayın veya üzerine gelin — detayları görünür.'}
                   </p>
                 </Reveal>
 
@@ -695,7 +751,7 @@ function AppContent() {
                     <div
                       key={activeSeries.id}
                       onClick={() => openLevelsPage(activeSeries.level)}
-                      className="animate-spotlight-swap group relative w-full max-w-[300px] aspect-[3/4] rounded-lg overflow-hidden border border-[#e6bd6b]/45 shadow-[0_28px_70px_-14px_rgba(0,0,0,0.92),0_0_46px_-8px_rgba(37,86,184,0.45)] cursor-pointer"
+                      className="animate-spotlight-swap group relative w-full max-w-[260px] sm:max-w-[300px] aspect-[3/4] rounded-lg overflow-hidden border border-[#e6bd6b]/45 shadow-[0_28px_70px_-14px_rgba(0,0,0,0.92),0_0_46px_-8px_rgba(37,86,184,0.45)] cursor-pointer"
                     >
                     <img
                       src={activeSeries.posterUrl}
@@ -761,7 +817,7 @@ function AppContent() {
                 </button>
               </Reveal>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4">
                 {LEVELS.map((lv, idx) => {
                   const scenes = INITIAL_SCENES.filter((s) => s.level === lv);
                   const completed = scenes.filter((s) =>
@@ -842,9 +898,9 @@ function AppContent() {
                           href={TELEGRAM_URL}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="btn-sheen inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#9b1d3a] hover:bg-[#be2549] text-sm font-semibold text-[#f3f0ea] transition-colors whitespace-nowrap"
+                          className="btn-sheen w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#9b1d3a] hover:bg-[#be2549] text-sm font-semibold text-[#f3f0ea] transition-colors text-center"
                         >
-                          <TelegramIcon className="w-4 h-4" />
+                          <TelegramIcon className="w-4 h-4 shrink-0" />
                           {uiLang === 'uz' ? 'Telegram kanaliga qo‘shiling' : 'Telegram Kanalına Katıl'}
                         </a>
                       </div>
@@ -873,10 +929,10 @@ function AppContent() {
                           href={OTHER_PROJECTS_URL}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="btn-sheen inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#13254f] hover:bg-[#1c3673] border border-[#e6bd6b]/40 text-sm font-semibold text-[#f3f0ea] transition-colors whitespace-nowrap"
+                          className="btn-sheen w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#13254f] hover:bg-[#1c3673] border border-[#e6bd6b]/40 text-sm font-semibold text-[#f3f0ea] transition-colors text-center"
                         >
                           {uiLang === 'uz' ? 'Barcha loyihalarni ko‘rish' : 'Tüm projeleri gör'}
-                          <ArrowUpRight className="w-4 h-4 text-[#e6bd6b]" />
+                          <ArrowUpRight className="w-4 h-4 text-[#e6bd6b] shrink-0" />
                         </a>
                       </div>
                     </div>
@@ -951,9 +1007,9 @@ function AppContent() {
             className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-[#e6bd6b]/60 to-transparent"
           />
 
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-8 space-y-12">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-14 pb-8 pb-safe space-y-10 sm:space-y-12">
             {/* Upper 4-Column Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 sm:gap-10">
               {/* Brand & Author */}
               <div className="lg:col-span-4 space-y-4">
                 <button
@@ -1053,24 +1109,24 @@ function AppContent() {
                     ? 'Yangi video darslar va foydali materiallar uchun Telegram kanalimizga qo‘shiling.'
                     : 'Yeni video dersler ve faydalı içerikler için Telegram kanalımıza katılın.'}
                 </p>
-                <div className="flex flex-wrap items-center gap-3 pt-1">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1">
                   <a
                     href={TELEGRAM_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-sheen inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-[#9b1d3a] hover:bg-[#be2549] text-xs font-semibold text-[#f3f0ea] transition-colors whitespace-nowrap"
+                    className="btn-sheen min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-sm bg-[#9b1d3a] hover:bg-[#be2549] text-xs font-semibold text-[#f3f0ea] transition-colors text-center"
                   >
-                    <TelegramIcon className="w-3.5 h-3.5" />
+                    <TelegramIcon className="w-3.5 h-3.5 shrink-0" />
                     {uiLang === 'uz' ? 'Telegram kanaliga qo‘shiling' : 'Telegram Kanalına Katıl'}
                   </a>
                   <a
                     href={OTHER_PROJECTS_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-sheen inline-flex items-center gap-2 px-4 py-2 border border-white/75 hover:border-[#e6bd6b] text-xs font-medium text-[#f3f0ea] transition-colors whitespace-nowrap"
+                    className="btn-sheen min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2 border border-white/75 hover:border-[#e6bd6b] text-xs font-medium text-[#f3f0ea] transition-colors text-center"
                   >
                     <span>{uiLang === 'uz' ? 'Barcha loyihalarni ko‘rish' : 'Tüm projeleri gör'}</span>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-[#e6bd6b]" />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[#e6bd6b] shrink-0" />
                   </a>
                 </div>
               </div>
@@ -1103,7 +1159,7 @@ function AppContent() {
       )}
 
       {toast && (
-        <div className="animate-toast-in fixed bottom-5 right-5 z-50 rounded-md bg-[#0b1630]/95 backdrop-blur-md border border-[#e6bd6b]/55 px-4 py-3 text-sm text-[#f3f0ea] shadow-[0_14px_40px_rgba(0,0,0,0.75)]">
+        <div className="animate-toast-in fixed bottom-4 inset-x-4 sm:inset-x-auto sm:bottom-5 sm:right-5 sm:max-w-sm z-50 rounded-md bg-[#0b1630]/95 backdrop-blur-md border border-[#e6bd6b]/55 px-4 py-3 text-sm text-[#f3f0ea] text-center sm:text-left shadow-[0_14px_40px_rgba(0,0,0,0.75)]">
           {toast}
         </div>
       )}

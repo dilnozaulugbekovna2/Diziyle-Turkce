@@ -44,7 +44,7 @@ export const LevelsPage: React.FC<LevelsPageProps> = ({
       : LEVEL_INFO[selectedLevel].targetWpm.replace('so‘z/daq', 'kelime/dk');
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-10">
+    <section className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-8 sm:py-14 space-y-7 sm:space-y-10">
       {/* Page Title & Segmented Tabs */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/[0.08] pb-8">
         <div className="space-y-2">
@@ -61,7 +61,7 @@ export const LevelsPage: React.FC<LevelsPageProps> = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 bg-[#111726] border border-white/10 rounded-full p-1.5">
+        <div className="flex items-center gap-1.5 bg-[#111726] border border-white/10 rounded-full p-1.5 overflow-x-auto no-scrollbar max-w-full flex-nowrap sm:flex-wrap">
           {LEVELS.map((lv) => {
             const scenes = INITIAL_SCENES.filter((s) => s.level === lv);
             const count = scenes.length;
@@ -72,7 +72,7 @@ export const LevelsPage: React.FC<LevelsPageProps> = ({
               <button
                 key={lv}
                 onClick={() => onSelectLevel(lv)}
-                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-mono font-semibold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
+                className={`shrink-0 min-h-[40px] px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-mono font-semibold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
                   active
                     ? 'bg-[#d4a259] text-[#090b12] shadow-md'
                     : 'text-[#c8cfdc] hover:text-[#f3f0ea] hover:bg-white/[0.06]'
@@ -100,7 +100,7 @@ export const LevelsPage: React.FC<LevelsPageProps> = ({
       </div>
 
       {/* Quick Level Summary Strip (Real Counts & Progress) */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
         {LEVELS.map((lv, idx) => {
           const scenes = INITIAL_SCENES.filter((s) => s.level === lv);
           const completed = scenes.filter((s) => isSceneCompleted(s, progressMap[s.id])).length;
@@ -112,7 +112,7 @@ export const LevelsPage: React.FC<LevelsPageProps> = ({
               key={lv}
               onClick={() => onSelectLevel(lv)}
               style={{ animationDelay: `${idx * 55}ms` }}
-              className={`animate-card-reveal text-left rounded-xl p-4 border transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer space-y-2 ${
+              className={`animate-card-reveal text-left rounded-xl p-3 sm:p-4 border transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer space-y-2 ${
                 active
                   ? 'bg-[#141a29] border-[#d4a259]/60 shadow-[0_10px_28px_-10px_rgba(212,162,89,0.35)]'
                   : allDone
@@ -185,7 +185,7 @@ export const LevelsPage: React.FC<LevelsPageProps> = ({
         </div>
 
         {levelScenes.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-4">
             {levelScenes.map((scene, idx) => {
               const content =
                 INITIAL_CATALOG.find((c) => c.id === scene.contentId) || INITIAL_CATALOG[0];
@@ -235,11 +235,11 @@ export const LevelsPage: React.FC<LevelsPageProps> = ({
                         {doneCp}/{scene.exercises.length}
                       </span>
                     ) : null}
-                    <div className="absolute bottom-0 inset-x-0 p-3 space-y-0.5">
+                    <div className="absolute bottom-0 inset-x-0 p-2.5 sm:p-3 space-y-0.5">
                       <p className="text-[10px] font-mono text-[#d4a259] truncate">
                         {content.title}
                       </p>
-                      <h3 className="text-sm font-semibold text-[#f3f0ea] leading-snug line-clamp-2">
+                      <h3 className="text-xs sm:text-sm font-semibold text-[#f3f0ea] leading-snug line-clamp-2">
                         {scene.title}
                       </h3>
                       <p className="text-[11px] text-[#9da6b8] tabular-nums">

@@ -173,7 +173,7 @@ export const InteractiveCheckpointCard: React.FC<InteractiveCheckpointCardProps>
 
       {/* Choice questions */}
       {isChoice && (
-        <div className="grid sm:grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           {shuffledOptions.map((item) => {
             const isPicked = selectedOption === item.origIndex;
             const isRight = item.origIndex === (question.correctIndex ?? 0);
@@ -189,9 +189,9 @@ export const InteractiveCheckpointCard: React.FC<InteractiveCheckpointCardProps>
                 key={item.origIndex}
                 disabled={submitted}
                 onClick={() => handleCheckChoice(item.origIndex)}
-                className={`text-left px-4 py-3 rounded-lg border text-sm font-medium transition-all duration-150 flex items-center justify-between gap-2 cursor-pointer disabled:cursor-default ${cls}`}
+                className={`min-h-[44px] text-left px-4 py-3 rounded-lg border text-sm font-medium transition-all duration-150 flex items-center justify-between gap-2 cursor-pointer disabled:cursor-default ${cls}`}
               >
-                <span>{item.text}</span>
+                <span className="break-words">{item.text}</span>
                 {submitted && isRight && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
                 {submitted && isPicked && !isRight && <XCircle className="w-4 h-4 text-rose-400 shrink-0" />}
               </button>
@@ -247,7 +247,7 @@ export const InteractiveCheckpointCard: React.FC<InteractiveCheckpointCardProps>
             <button
               onClick={handleCheckWordOrder}
               disabled={pickedWords.length === 0}
-              className="px-4 py-2 rounded-lg bg-[#9b1d3a] hover:bg-[#b52346] disabled:opacity-40 text-sm font-semibold text-[#f3f0ea] transition-colors cursor-pointer"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-[40px] px-5 py-2.5 rounded-lg bg-[#9b1d3a] hover:bg-[#b52346] disabled:opacity-40 text-sm font-semibold text-[#f3f0ea] transition-colors cursor-pointer"
             >
               {uiLang === 'uz' ? 'Tekshirish' : 'Kontrol et'}
             </button>
@@ -264,7 +264,7 @@ export const InteractiveCheckpointCard: React.FC<InteractiveCheckpointCardProps>
               ? 'Avval chapdagi turkcha iborani, keyin o‘ngdagi o‘zbekcha ma’noni tanlang.'
               : 'Önce soldaki Türkçe ifadeyi, sonra sağdaki anlamı seçin.'}
           </p>
-          <div className="grid sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-2">
               {pairs.map((p, leftIdx) => {
                 const isDone = matchedPairs[leftIdx] !== undefined;
@@ -276,7 +276,7 @@ export const InteractiveCheckpointCard: React.FC<InteractiveCheckpointCardProps>
                     key={leftIdx}
                     disabled={submitted || isDone}
                     onClick={() => setSelectedLeft(leftIdx)}
-                    className={`w-full text-left px-3.5 py-2.5 rounded-lg border text-sm transition-colors cursor-pointer disabled:cursor-default ${
+                    className={`min-h-[44px] w-full text-left px-3.5 py-2.5 rounded-lg border text-sm transition-colors cursor-pointer disabled:cursor-default ${
                       pairCorrect
                         ? 'bg-emerald-500/15 border-emerald-400/60 text-emerald-100'
                         : pairWrong
@@ -302,7 +302,7 @@ export const InteractiveCheckpointCard: React.FC<InteractiveCheckpointCardProps>
                     key={origIdx}
                     disabled={submitted || isUsed || selectedLeft === null}
                     onClick={() => handleMatchRight(origIdx)}
-                    className={`w-full text-left px-3.5 py-2.5 rounded-lg border text-sm transition-colors cursor-pointer disabled:cursor-default ${
+                    className={`min-h-[44px] w-full text-left px-3.5 py-2.5 rounded-lg border text-sm transition-colors cursor-pointer disabled:cursor-default ${
                       isUsed
                         ? 'bg-[#d4a259]/10 border-[#d4a259]/30 text-[#c8cfdc]'
                         : selectedLeft !== null
@@ -343,7 +343,7 @@ export const InteractiveCheckpointCard: React.FC<InteractiveCheckpointCardProps>
               if (e.key === 'Enter') handleCheckTyped();
             }}
             placeholder={uiLang === 'uz' ? 'Javobni turkcha yozing...' : 'Cevabı Türkçe yazın...'}
-            className="w-full px-3.5 py-2.5 rounded-lg bg-[#090b12] border border-white/15 focus:border-[#d4a259] outline-none text-sm text-[#f3f0ea]"
+            className="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg bg-[#090b12] border border-white/15 focus:border-[#d4a259] outline-none text-base sm:text-sm text-[#f3f0ea]"
           />
           {!submitted && (
             <TurkishCharsBar
@@ -369,7 +369,7 @@ export const InteractiveCheckpointCard: React.FC<InteractiveCheckpointCardProps>
             <button
               onClick={handleCheckTyped}
               disabled={!typedAnswer.trim()}
-              className="px-4 py-2 rounded-lg bg-[#9b1d3a] hover:bg-[#b52346] disabled:opacity-40 text-sm font-semibold text-[#f3f0ea] cursor-pointer"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-[40px] px-5 py-2.5 rounded-lg bg-[#9b1d3a] hover:bg-[#b52346] disabled:opacity-40 text-sm font-semibold text-[#f3f0ea] cursor-pointer"
             >
               {uiLang === 'uz' ? 'Tekshirish' : 'Kontrol et'}
             </button>
@@ -409,16 +409,16 @@ export const InteractiveCheckpointCard: React.FC<InteractiveCheckpointCardProps>
               {question.explanationUz}
             </p>
           )}
-          <div className="pt-1 flex items-center justify-between gap-2">
+          <div className="pt-1 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5">
             <button
               onClick={onReplaySegment}
-              className="text-xs text-[#9da6b8] hover:text-[#f3f0ea] cursor-pointer"
+              className="min-h-[40px] sm:min-h-0 text-xs text-[#9da6b8] hover:text-[#f3f0ea] text-center sm:text-left cursor-pointer"
             >
               {uiLang === 'uz' ? 'Shu qismni qayta ko‘rish' : 'Bu bölümü tekrar izle'}
             </button>
             <button
               onClick={onContinue}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#d4a259] hover:bg-[#e1b169] text-[#090b12] text-sm font-semibold transition-colors cursor-pointer"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#d4a259] hover:bg-[#e1b169] text-[#090b12] text-sm font-semibold transition-colors cursor-pointer"
             >
               {uiLang === 'uz' ? 'Videoni davom ettirish' : 'Videoya devam et'}
               <ArrowRight className="w-4 h-4" />

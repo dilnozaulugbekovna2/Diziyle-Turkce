@@ -51,7 +51,7 @@ export const VocabularySection: React.FC<VocabularySectionProps> = ({
   const activeCard = filtered[cardIdx % Math.max(1, filtered.length)] || null;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div className="max-w-6xl mx-auto px-3 sm:px-6 py-6 sm:py-8 space-y-5 sm:space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
           <h1 className="font-display text-3xl text-[#f3f0ea]">
@@ -91,32 +91,32 @@ export const VocabularySection: React.FC<VocabularySectionProps> = ({
       {/* Add new word form */}
       <form
         onSubmit={handleAdd}
-        className="rounded-xl bg-[#111726] border border-white/10 p-4 grid sm:grid-cols-12 gap-2.5"
+        className="rounded-xl bg-[#111726] border border-white/10 p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-12 gap-2.5"
       >
         <input
           type="text"
           value={newTr}
           onChange={(e) => setNewTr(e.target.value)}
           placeholder={uiLang === 'uz' ? 'Turkcha so‘z' : 'Türkçe kelime'}
-          className="sm:col-span-3 rounded-lg bg-[#090b12] border border-white/15 px-3 py-2 text-sm text-[#f3f0ea] outline-none focus:border-[#d4a259]"
+          className="min-h-[44px] sm:col-span-3 rounded-lg bg-[#090b12] border border-white/15 px-3 py-2 text-base sm:text-sm text-[#f3f0ea] outline-none focus:border-[#d4a259]"
         />
         <input
           type="text"
           value={newUz}
           onChange={(e) => setNewUz(e.target.value)}
           placeholder={uiLang === 'uz' ? 'O‘zbekcha ma’nosi' : 'Özbekçe anlamı'}
-          className="sm:col-span-3 rounded-lg bg-[#090b12] border border-white/15 px-3 py-2 text-sm text-[#f3f0ea] outline-none focus:border-[#d4a259]"
+          className="min-h-[44px] sm:col-span-3 rounded-lg bg-[#090b12] border border-white/15 px-3 py-2 text-base sm:text-sm text-[#f3f0ea] outline-none focus:border-[#d4a259]"
         />
         <input
           type="text"
           value={newEx}
           onChange={(e) => setNewEx(e.target.value)}
           placeholder={uiLang === 'uz' ? 'Misol gap (ixtiyoriy)' : 'Örnek cümle'}
-          className="sm:col-span-4 rounded-lg bg-[#090b12] border border-white/15 px-3 py-2 text-sm text-[#f3f0ea] outline-none focus:border-[#d4a259]"
+          className="min-h-[44px] sm:col-span-4 rounded-lg bg-[#090b12] border border-white/15 px-3 py-2 text-base sm:text-sm text-[#f3f0ea] outline-none focus:border-[#d4a259]"
         />
         <button
           type="submit"
-          className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#9b1d3a] hover:bg-[#b52346] text-sm font-semibold text-[#f3f0ea] py-2 cursor-pointer"
+          className="min-h-[44px] sm:col-span-2 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#9b1d3a] hover:bg-[#b52346] text-sm font-semibold text-[#f3f0ea] py-2 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           {uiLang === 'uz' ? 'Qo‘shish' : 'Ekle'}
@@ -124,7 +124,7 @@ export const VocabularySection: React.FC<VocabularySectionProps> = ({
       </form>
 
       {/* Filter */}
-      <div className="flex flex-wrap gap-2 text-xs">
+      <div className="flex flex-nowrap sm:flex-wrap overflow-x-auto no-scrollbar gap-2 text-xs pb-0.5">
         {(
           [
             { k: 'all', uz: 'Barchasi', tr: 'Tümü' },
@@ -136,7 +136,7 @@ export const VocabularySection: React.FC<VocabularySectionProps> = ({
           <button
             key={f.k}
             onClick={() => setFilter(f.k)}
-            className={`px-3 py-1.5 rounded-lg border cursor-pointer ${
+            className={`shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-lg border whitespace-nowrap cursor-pointer ${
               filter === f.k
                 ? 'bg-white/10 border-[#d4a259] text-[#f3f0ea]'
                 : 'border-white/10 text-[#9da6b8]'
@@ -162,22 +162,22 @@ export const VocabularySection: React.FC<VocabularySectionProps> = ({
             onClick={() => setFlipped((f) => !f)}
             className="flashcard-scene cursor-pointer group"
           >
-            <div className={`flashcard-card min-h-[250px] w-full ${flipped ? 'is-flipped' : ''}`}>
+            <div className={`flashcard-card min-h-[260px] sm:min-h-[250px] w-full ${flipped ? 'is-flipped' : ''}`}>
               {/* Front Face */}
-              <div className="flashcard-face absolute inset-0 rounded-xl bg-gradient-to-br from-[#141d35] to-[#0d1426] border border-[#e6bd6b]/35 group-hover:border-[#e6bd6b]/65 shadow-[0_18px_45px_-12px_rgba(0,0,0,0.8)] p-8 flex flex-col items-center justify-center text-center space-y-3 transition-colors">
+              <div className="flashcard-face absolute inset-0 rounded-xl bg-gradient-to-br from-[#141d35] to-[#0d1426] border border-[#e6bd6b]/35 group-hover:border-[#e6bd6b]/65 shadow-[0_18px_45px_-12px_rgba(0,0,0,0.8)] p-5 sm:p-8 flex flex-col items-center justify-center text-center space-y-3 transition-colors">
                 <span className="text-xs font-mono text-[#d4a259]">{activeCard.level}</span>
-                <p className="font-display text-4xl text-[#f3f0ea]">{activeCard.turkish}</p>
+                <p className="font-display text-3xl sm:text-4xl text-[#f3f0ea] break-words max-w-full">{activeCard.turkish}</p>
                 <p className="text-xs text-[#9da6b8] flex items-center gap-1 pt-2">
                   <RotateCw className="w-3.5 h-3.5 group-hover:rotate-45 transition-transform duration-300" />
                   {uiLang === 'uz' ? 'Aylantirish uchun bosing' : 'Çevirmek için tıklayın'}
                 </p>
               </div>
               {/* Back Face */}
-              <div className="flashcard-face flashcard-back absolute inset-0 rounded-xl bg-gradient-to-br from-[#1d1630] to-[#0d1426] border border-[#9b1d3a]/60 shadow-[0_18px_45px_-12px_rgba(0,0,0,0.8)] p-8 flex flex-col items-center justify-center text-center space-y-3">
+              <div className="flashcard-face flashcard-back absolute inset-0 rounded-xl bg-gradient-to-br from-[#1d1630] to-[#0d1426] border border-[#9b1d3a]/60 shadow-[0_18px_45px_-12px_rgba(0,0,0,0.8)] p-5 sm:p-8 flex flex-col items-center justify-center text-center space-y-3 overflow-y-auto">
                 <span className="text-xs font-mono text-[#e6bd6b]">{activeCard.level}</span>
-                <p className="font-display text-3xl sm:text-4xl text-[#f5d88f]">{activeCard.uzbek}</p>
+                <p className="font-display text-2xl sm:text-4xl text-[#f5d88f] break-words max-w-full">{activeCard.uzbek}</p>
                 {activeCard.exampleTr && (
-                  <p className="text-sm text-[#d8e1f0] max-w-sm leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#d8e1f0] max-w-sm leading-relaxed">
                     {activeCard.exampleTr}
                   </p>
                 )}
