@@ -1,0 +1,156 @@
+{
+  "entities": {
+    "SiteStats": {
+      "title": "SiteStats",
+      "description": "Global aggregate site visit and video view counters.",
+      "type": "object",
+      "properties": {
+        "totalVisits": {
+          "type": "integer",
+          "description": "Total recorded site visits across all sessions."
+        },
+        "totalVideoViews": {
+          "type": "integer",
+          "description": "Total recorded video scene plays across all sessions."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest counter increment."
+        }
+      },
+      "required": ["totalVisits", "totalVideoViews", "updatedAt"]
+    },
+    "DailyStat": {
+      "title": "DailyStat",
+      "description": "Daily aggregate site visits and video views keyed by YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "ISO calendar date string matching document ID."
+        },
+        "visits": {
+          "type": "integer",
+          "description": "Total site visits recorded on this date."
+        },
+        "videoViews": {
+          "type": "integer",
+          "description": "Total video scene views recorded on this date."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest daily increment."
+        }
+      },
+      "required": ["date", "visits", "videoViews", "updatedAt"]
+    },
+    "SeriesStat": {
+      "title": "SeriesStat",
+      "description": "Aggregate view and completion counts for a Turkish series.",
+      "type": "object",
+      "properties": {
+        "seriesId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique series identifier matching document ID."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display title of the series."
+        },
+        "level": {
+          "type": "string",
+          "enum": ["A1", "A2", "B1", "B2", "C1"],
+          "description": "Primary CEFR level of the series."
+        },
+        "views": {
+          "type": "integer",
+          "description": "Total scene views recorded for this series."
+        },
+        "completedCount": {
+          "type": "integer",
+          "description": "Total completed scene events for this series."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest update."
+        }
+      },
+      "required": ["seriesId", "title", "level", "views", "completedCount", "updatedAt"]
+    },
+    "SceneStat": {
+      "title": "SceneStat",
+      "description": "Aggregate view and completion counts for an individual video scene.",
+      "type": "object",
+      "properties": {
+        "sceneId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique scene identifier matching document ID."
+        },
+        "seriesId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent series identifier."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Display title of the scene."
+        },
+        "level": {
+          "type": "string",
+          "enum": ["A1", "A2", "B1", "B2", "C1"],
+          "description": "CEFR level of the scene."
+        },
+        "views": {
+          "type": "integer",
+          "description": "Total views recorded for this scene."
+        },
+        "completedCount": {
+          "type": "integer",
+          "description": "Total completions recorded for this scene."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest update."
+        }
+      },
+      "required": ["sceneId", "seriesId", "title", "level", "views", "completedCount", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/stats/site": {
+      "schema": { "$ref": "#/entities/SiteStats" },
+      "description": "Singleton aggregate document storing global visit and video view totals."
+    },
+    "/dailyStats/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyStat" },
+      "description": "Daily time-series counters for visits and video views keyed by YYYY-MM-DD."
+    },
+    "/seriesStats/{seriesId}": {
+      "schema": { "$ref": "#/entities/SeriesStat" },
+      "description": "Per-series aggregate views and completed counts."
+    },
+    "/sceneStats/{sceneId}": {
+      "schema": { "$ref": "#/entities/SceneStat" },
+      "description": "Per-scene aggregate views and completed counts."
+    }
+  }
+}

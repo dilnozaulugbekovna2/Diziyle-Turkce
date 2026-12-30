@@ -12,6 +12,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header } from './components/Header';
 import { isSceneCompleted, LevelsPage } from './components/LevelsPage';
 import { Reveal } from './components/Reveal';
+import { StatsPage } from './components/StatsPage';
 import { VideoLearningPlayer } from './components/VideoLearningPlayer';
 import { VocabularySection } from './components/VocabularySection';
 import {
@@ -20,6 +21,11 @@ import {
   INITIAL_SCENES,
   LEVEL_INFO,
 } from './data/catalog';
+import {
+  trackSceneCompleted,
+  trackSceneView,
+  trackSiteVisit,
+} from './lib/analytics';
 import {
   computeNextStreak,
   loadAttempts,
@@ -140,7 +146,17 @@ function AppContent() {
     document.documentElement.lang = uiLang;
   }, [uiLang]);
 
+  useEffect(() => {
+    void trackSiteVisit().catch(() => {});
+  }, []);
+
   const openScene = (sceneId: string) => {
+    const targetScene = INITIAL_SCENES.find((s) => s.id === sceneId);
+    if (targetScene) {
+      const targetContent =
+        INITIAL_CATALOG.find((c) => c.id === targetScene.contentId) || INITIAL_CATALOG[0];
+      void trackSceneView(targetContent, targetScene).catch(() => {});
+    }
     setActiveSceneId(sceneId);
     setRoute('watch');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -210,6 +226,9 @@ function AppContent() {
     durationSeconds: number,
     completed: boolean,
   ) => {
+    if (completed) {
+      void trackSceneCompleted(activeContent, activeScene).catch(() => {});
+    }
     setProgressMap((prev) => {
       const existing = prev[activeScene.id];
       return {
@@ -264,6 +283,9 @@ function AppContent() {
   const handleToggleSceneCompleted = () => {
     const currentlyDone = isSceneCompleted(activeScene, progressMap[activeScene.id]);
     const nextDone = !currentlyDone;
+    if (nextDone) {
+      void trackSceneCompleted(activeContent, activeScene).catch(() => {});
+    }
     setProgressMap((prev) => {
       const existing = prev[activeScene.id];
       return {
@@ -293,6 +315,7 @@ function AppContent() {
   };
 
   const handleQuizComplete = (correct: number, total: number, durationSeconds: number) => {
+    void trackSceneCompleted(activeContent, activeScene).catch(() => {});
     const scorePercent = total > 0 ? Math.round((correct / total) * 100) : 0;
     const attempt: ExerciseAttempt = {
       id: `att_${Date.now()}`,
@@ -338,14 +361,19 @@ function AppContent() {
 
   // Fanned card tilt angles matching the theatrical character deck (8 series)
   const fanStyles = [
-    { rotate: -10, tx: 0, ty: 28, scale: 0.85, z: 10 },
-    { rotate: -7, tx: 0, ty: 18, scale: 0.89, z: 18 },
-    { rotate: -4, tx: 0, ty: 10, scale: 0.94, z: 26 },
-    { rotate: -1, tx: 0, ty: 4, scale: 0.98, z: 36 },
-    { rotate: 2, tx: 0, ty: 2, scale: 1.0, z: 40 },
-    { rotate: 5, tx: 0, ty: 10, scale: 0.95, z: 32 },
-    { rotate: 8, tx: 0, ty: 19, scale: 0.9, z: 22 },
-    { rotate: 11, tx: 0, ty: 29, scale: 0.85, z: 14 },
+    { rotate: -13.5, tx: 0, ty: 40, scale: 0.78, z: 5 },
+    { rotate: -11.5, tx: 0, ty: 31, scale: 0.82, z: 9 },
+    { rotate: -9, tx: 0, ty: 22, scale: 0.86, z: 14 },
+    { rotate: -6.5, tx: 0, ty: 15, scale: 0.9, z: 20 },
+    { rotate: -4, tx: 0, ty: 9, scale: 0.95, z: 27 },
+    { rotate: -2, tx: 0, ty: 4, scale: 0.98, z: 34 },
+    { rotate: 0, tx: 0, ty: 2, scale: 1.0, z: 40 },
+    { rotate: 2, tx: 0, ty: 4, scale: 0.98, z: 34 },
+    { rotate: 4, tx: 0, ty: 9, scale: 0.95, z: 27 },
+    { rotate: 6.5, tx: 0, ty: 15, scale: 0.9, z: 20 },
+    { rotate: 9, tx: 0, ty: 22, scale: 0.86, z: 14 },
+    { rotate: 11.5, tx: 0, ty: 31, scale: 0.82, z: 9 },
+    { rotate: 13.5, tx: 0, ty: 40, scale: 0.78, z: 5 },
   ];
 
   return (
@@ -996,6 +1024,17 @@ function AppContent() {
             />
           </div>
         )}
+
+        {/* STATISTICS PAGE */}
+        {route === 'stats' && (
+          <div key="stats" className="animate-page-enter">
+            <StatsPage
+              uiLang={uiLang}
+              onOpenLevel={(lv) => openLevelsPage(lv)}
+              onOpenScene={(id) => openScene(id)}
+            />
+          </div>
+        )}
       </main>
 
       {/* Polished Theatrical Midnight-Navy Footer */}
@@ -1067,6 +1106,17 @@ function AppContent() {
                       className="hover:text-[#f5d88f] hover:translate-x-0.5 transition-all cursor-pointer"
                     >
                       {uiLang === 'uz' ? 'Lug‘at' : 'Sözlük'}
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => {
+                        setRoute('stats');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="hover:text-[#f5d88f] hover:translate-x-0.5 transition-all cursor-pointer"
+                    >
+                      {uiLang === 'uz' ? 'Statistika' : 'İstatistik'}
                     </button>
                   </li>
                 </ul>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BookOpen, Home, Layers, Menu, X } from 'lucide-react';
+import { BarChart3, BookOpen, Home, Layers, Menu, X } from 'lucide-react';
 import type { RouteKey, UiLang } from '../types';
 
 interface HeaderProps {
@@ -75,6 +75,12 @@ export const Header: React.FC<HeaderProps> = ({
           <span className="font-mono text-[11px] text-[#e6bd6b] tabular-nums">({vocabCount})</span>
         ) : undefined,
     },
+    {
+      key: 'stats',
+      active: route === 'stats',
+      label: uiLang === 'uz' ? 'Statistika' : 'İstatistik',
+      icon: <BarChart3 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />,
+    },
   ];
 
   const handleNavClick = (key: RouteKey) => {
@@ -96,7 +102,7 @@ export const Header: React.FC<HeaderProps> = ({
         </button>
 
         {/* Zone 2: Desktop / Tablet single-line typography nav */}
-        <nav className="hidden sm:flex items-center gap-5 md:gap-7">
+        <nav className="hidden sm:flex items-center gap-3.5 md:gap-6">
           {navItems.map((item) => (
             <button
               key={item.key}

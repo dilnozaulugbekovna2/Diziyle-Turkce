@@ -6,7 +6,7 @@ export type DifficultyKey = 'easy' | 'medium' | 'hard';
 
 export type UiLang = 'uz' | 'tr';
 
-export type RouteKey = 'home' | 'levels' | 'watch' | 'vocabulary';
+export type RouteKey = 'home' | 'levels' | 'watch' | 'vocabulary' | 'stats';
 
 export type SubtitleMode = 'both' | 'tr' | 'uz' | 'off';
 
