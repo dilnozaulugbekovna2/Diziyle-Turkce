@@ -359,23 +359,25 @@ function AppContent() {
     );
   };
 
-  // Fanned card tilt angles matching the theatrical character deck (15 items)
+  // Fanned card tilt angles matching the theatrical character deck (17 items)
   const fanStyles = [
-    { rotate: -15, tx: 0, ty: 46, scale: 0.75, z: 3 },
-    { rotate: -13, tx: 0, ty: 37, scale: 0.79, z: 6 },
-    { rotate: -11, tx: 0, ty: 29, scale: 0.83, z: 10 },
-    { rotate: -9, tx: 0, ty: 22, scale: 0.87, z: 15 },
-    { rotate: -6.8, tx: 0, ty: 15, scale: 0.91, z: 21 },
-    { rotate: -4.5, tx: 0, ty: 9, scale: 0.94, z: 27 },
-    { rotate: -2.2, tx: 0, ty: 4, scale: 0.98, z: 34 },
+    { rotate: -16, tx: 0, ty: 52, scale: 0.72, z: 1 },
+    { rotate: -14.2, tx: 0, ty: 43, scale: 0.76, z: 4 },
+    { rotate: -12.4, tx: 0, ty: 35, scale: 0.80, z: 7 },
+    { rotate: -10.5, tx: 0, ty: 27, scale: 0.84, z: 10 },
+    { rotate: -8.6, tx: 0, ty: 20, scale: 0.88, z: 14 },
+    { rotate: -6.6, tx: 0, ty: 14, scale: 0.91, z: 19 },
+    { rotate: -4.5, tx: 0, ty: 9, scale: 0.94, z: 24 },
+    { rotate: -2.3, tx: 0, ty: 4, scale: 0.98, z: 32 },
     { rotate: 0, tx: 0, ty: 2, scale: 1.0, z: 40 },
-    { rotate: 2.2, tx: 0, ty: 4, scale: 0.98, z: 34 },
-    { rotate: 4.5, tx: 0, ty: 9, scale: 0.94, z: 27 },
-    { rotate: 6.8, tx: 0, ty: 15, scale: 0.91, z: 21 },
-    { rotate: 9, tx: 0, ty: 22, scale: 0.87, z: 15 },
-    { rotate: 11, tx: 0, ty: 29, scale: 0.83, z: 10 },
-    { rotate: 13, tx: 0, ty: 37, scale: 0.79, z: 6 },
-    { rotate: 15, tx: 0, ty: 46, scale: 0.75, z: 3 },
+    { rotate: 2.3, tx: 0, ty: 4, scale: 0.98, z: 32 },
+    { rotate: 4.5, tx: 0, ty: 9, scale: 0.94, z: 24 },
+    { rotate: 6.6, tx: 0, ty: 14, scale: 0.91, z: 19 },
+    { rotate: 8.6, tx: 0, ty: 20, scale: 0.88, z: 14 },
+    { rotate: 10.5, tx: 0, ty: 27, scale: 0.84, z: 10 },
+    { rotate: 12.4, tx: 0, ty: 35, scale: 0.80, z: 7 },
+    { rotate: 14.2, tx: 0, ty: 43, scale: 0.76, z: 4 },
+    { rotate: 16, tx: 0, ty: 52, scale: 0.72, z: 1 },
   ];
 
   return (
