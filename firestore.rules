@@ -144,7 +144,7 @@ service cloud.firestore {
     // Per-series aggregate view & completion counters (zero PII)
     match /seriesStats/{seriesId} {
       allow get: if isValidId(seriesId);
-      allow list: if request.query.limit <= 50
+      allow list: if request.query.limit <= 200
         && resource.data.views >= 0;
 
       allow create: if isValidId(seriesId)
@@ -174,7 +174,7 @@ service cloud.firestore {
     // Per-scene aggregate view & completion counters (zero PII)
     match /sceneStats/{sceneId} {
       allow get: if isValidId(sceneId);
-      allow list: if request.query.limit <= 50
+      allow list: if request.query.limit <= 200
         && resource.data.views >= 0;
 
       allow create: if isValidId(sceneId)
