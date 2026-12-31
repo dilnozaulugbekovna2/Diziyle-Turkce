@@ -134,21 +134,36 @@ export const StatsPage: React.FC<StatsPageProps> = ({
     };
   }, [snapshot]);
 
+  const totalExercises = useMemo(
+    () => INITIAL_SCENES.reduce((acc, s) => acc + s.exercises.length, 0),
+    [],
+  );
+
   const mergedSeries = useMemo(() => {
     const map = new Map((snapshot?.series || []).map((s) => [s.seriesId, s]));
+    const catalogOrder = new Map(INITIAL_CATALOG.map((item, idx) => [item.id, idx]));
     return INITIAL_CATALOG.map((item) => {
       const stat = map.get(item.id);
-      const sceneCount = INITIAL_SCENES.filter((s) => s.contentId === item.id).length;
+      const seriesScenes = INITIAL_SCENES.filter((s) => s.contentId === item.id);
+      const sceneCount = seriesScenes.length;
+      const exerciseCount = seriesScenes.reduce((acc, s) => acc + s.exercises.length, 0);
       return {
         seriesId: item.id,
         title: item.title,
         level: item.level,
         posterUrl: item.posterUrl,
         sceneCount,
+        exerciseCount,
         views: stat?.views ?? 0,
         completedCount: stat?.completedCount ?? 0,
+        isNew: (catalogOrder.get(item.id) ?? 0) >= Math.max(0, INITIAL_CATALOG.length - 4),
       };
-    }).sort((a, b) => b.views - a.views || b.completedCount - a.completedCount);
+    }).sort(
+      (a, b) =>
+        b.views - a.views ||
+        b.completedCount - a.completedCount ||
+        (catalogOrder.get(b.seriesId) ?? 0) - (catalogOrder.get(a.seriesId) ?? 0),
+    );
   }, [snapshot]);
 
   const topSeries = mergedSeries[0] || null;
@@ -179,16 +194,42 @@ export const StatsPage: React.FC<StatsPageProps> = ({
 
   const topScenes = useMemo(() => {
     const raw = snapshot?.scenes || [];
-    return raw.slice(0, 10).map((sc) => {
+    const seen = new Set<string>();
+    const combined = raw.map((sc) => {
+      seen.add(sc.sceneId);
       const sceneObj = INITIAL_SCENES.find((s) => s.id === sc.sceneId);
       const contentObj = INITIAL_CATALOG.find((c) => c.id === (sceneObj?.contentId || sc.seriesId));
       return {
         ...sc,
         seriesTitle: contentObj?.title || sc.seriesId,
         posterUrl: sceneObj?.posterUrl || contentObj?.posterUrl || '',
+        exerciseCount: sceneObj?.exercises.length ?? 0,
         existsInCatalog: Boolean(sceneObj),
       };
     });
+
+    if (combined.length < 15) {
+      const newestFirst = [...INITIAL_SCENES].reverse();
+      for (const sceneObj of newestFirst) {
+        if (combined.length >= 15) break;
+        if (seen.has(sceneObj.id)) continue;
+        const contentObj = INITIAL_CATALOG.find((c) => c.id === sceneObj.contentId);
+        combined.push({
+          sceneId: sceneObj.id,
+          seriesId: sceneObj.contentId,
+          title: sceneObj.title,
+          level: sceneObj.level,
+          views: 0,
+          completedCount: 0,
+          seriesTitle: contentObj?.title || sceneObj.contentId,
+          posterUrl: sceneObj.posterUrl || contentObj?.posterUrl || '',
+          exerciseCount: sceneObj.exercises.length,
+          existsInCatalog: true,
+        });
+      }
+    }
+
+    return combined.slice(0, 15);
   }, [snapshot]);
 
   const totalVisits = snapshot?.site.totalVisits ?? 0;
@@ -329,7 +370,8 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                 {mergedSeries.filter((s) => s.views > 0).length} / {INITIAL_CATALOG.length}
               </p>
               <p className="text-[11px] font-mono text-[#9eb0cc] tabular-nums">
-                {INITIAL_SCENES.length} {uiLang === 'uz' ? 'ta video dars' : 'video ders'}
+                {INITIAL_SCENES.length} {uiLang === 'uz' ? 'video' : 'video'} · {totalExercises}{' '}
+                {uiLang === 'uz' ? 'topshiriq' : 'soru'}
               </p>
             </div>
 
@@ -543,7 +585,8 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                           </h3>
                           <p className="text-[11px] font-mono text-[#9eb0cc]">
                             {series.level} · {series.sceneCount}{' '}
-                            {uiLang === 'uz' ? 'video' : 'video'}
+                            {uiLang === 'uz' ? 'video' : 'video'} · {series.exerciseCount}{' '}
+                            {uiLang === 'uz' ? 'topshiriq' : 'soru'}
                             {series.completedCount > 0 && (
                               <span className="text-emerald-400 ml-1.5 inline-flex items-center gap-0.5">
                                 <CheckCircle2 className="w-3 h-3" />
@@ -599,6 +642,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                       <th className="py-2.5 pr-3">{uiLang === 'uz' ? 'Sahna' : 'Sahne'}</th>
                       <th className="py-2.5 pr-3">{uiLang === 'uz' ? 'Serial' : 'Dizi'}</th>
                       <th className="py-2.5 pr-3">{uiLang === 'uz' ? 'Daraja' : 'Seviye'}</th>
+                      <th className="py-2.5 pr-3 text-right">{uiLang === 'uz' ? 'Topshiriq' : 'Soru'}</th>
                       <th className="py-2.5 pr-3 text-right">{uiLang === 'uz' ? 'Ko‘rishlar' : 'İzlenme'}</th>
                       <th className="py-2.5 text-right">{uiLang === 'uz' ? 'Tugatildi' : 'Tamamlandı'}</th>
                     </tr>
@@ -632,6 +676,9 @@ export const StatsPage: React.FC<StatsPageProps> = ({
                         </td>
                         <td className="py-3 pr-3 text-xs text-[#c9d6eb]">{sc.seriesTitle}</td>
                         <td className="py-3 pr-3 font-mono text-xs text-[#e6bd6b]">{sc.level}</td>
+                        <td className="py-3 pr-3 text-right font-mono text-xs text-[#c9d6eb] tabular-nums">
+                          {sc.exerciseCount}
+                        </td>
                         <td className="py-3 pr-3 text-right font-mono font-semibold text-[#f3f0ea] tabular-nums">
                           {sc.views}
                         </td>

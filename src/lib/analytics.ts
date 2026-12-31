@@ -456,7 +456,7 @@ export async function fetchAnalyticsSnapshot(): Promise<AnalyticsSnapshot> {
           },
         },
         orderBy: [{ field: { fieldPath: 'views' }, direction: 'DESCENDING' }],
-        limit: 50,
+        limit: 200,
       });
     } catch (error) {
       handleFirestoreError(error, OperationType.LIST, seriesPath);
@@ -475,7 +475,7 @@ export async function fetchAnalyticsSnapshot(): Promise<AnalyticsSnapshot> {
           },
         },
         orderBy: [{ field: { fieldPath: 'views' }, direction: 'DESCENDING' }],
-        limit: 50,
+        limit: 200,
       });
     } catch (error) {
       handleFirestoreError(error, OperationType.LIST, scenesPath);
